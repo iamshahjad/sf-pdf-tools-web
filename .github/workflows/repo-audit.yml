@@ -1,0 +1,115 @@
+name: Full Repo Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Scan HTML, JS, Links & Sitemap
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re, subprocess, tempfile
+          from collections import Counter
+
+          root = pathlib.Path(".")
+          html_files = sorted(root.glob("*.html"))
+          js_files = sorted(root.glob("*.js"))
+          report = ["# SF PDF Tools Web — Repo Audit Report\n"]
+
+          # 1. Broken local links/assets
+          broken = []
+          for p in html_files:
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              for attr, url in re.findall(r'\b(href|src)\s*=\s*["\']([^"\']+)["\']', text, re.I):
+                  if re.match(r'^(https?:|mailto:|tel:|data:|javascript:|#)', url, re.I):
+                      continue
+                  clean = url.split("#")[0].split("?")[0].lstrip("./")
+                  if not clean:
+                      continue
+                  if not (root / clean).exists():
+                      broken.append(f"- `{p.name}` -> `{attr}=\"{url}\"` (missing)")
+
+          report.append(f"## Broken Local Links / Missing Files ({len(broken)})")
+          report.extend(broken or ["- Koi broken local link nahi mila."])
+
+          # 2. JS syntax checks (external + inline)
+          js_errors = []
+          for jf in js_files:
+              res = subprocess.run(["node", "--check", str(jf)], capture_output=True, text=True)
+              if res.returncode != 0:
+                  js_errors.append(f"- `{jf.name}`: {res.stderr.strip().splitlines()[-1] if res.stderr.strip() else 'Syntax error'}")
+
+          for p in html_files:
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              for idx, m in enumerate(re.finditer(r'<script([^>]*)>([\s\S]*?)</script>', text, re.I), 1):
+                  attrs, body = m.group(1), m.group(2)
+                  if re.search(r'\bsrc\s*=', attrs, re.I) or not body.strip():
+                      continue
+                  if re.search(r'application/ld\+json|application/json', attrs, re.I):
+                      continue
+                  suffix = ".mjs" if re.search(r'type\s*=\s*["\']module["\']', attrs, re.I) else ".js"
+                  with tempfile.NamedTemporaryFile("w", suffix=suffix, delete=False, encoding="utf-8") as tmp:
+                      tmp.write(body)
+                      tmp_path = tmp.name
+                  res = subprocess.run(["node", "--check", tmp_path], capture_output=True, text=True)
+                  os.unlink(tmp_path)
+                  if res.returncode != 0:
+                      err_line = res.stderr.strip().splitlines()[0] if res.stderr.strip() else "Syntax error"
+                      js_errors.append(f"- `{p.name}` (inline script #{idx}): `{err_line}`")
+
+          report.append(f"\n## JavaScript Syntax Errors ({len(js_errors)})")
+          report.extend(js_errors or ["- Koi JS syntax error nahi mila."])
+
+          # 3. Duplicate element IDs (causes silent button bugs)
+          dup_ids = []
+          for p in html_files:
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              no_script = re.sub(r'<script[\s\S]*?</script>', '', text, flags=re.I)
+              ids = re.findall(r'\bid\s*=\s*["\']([^"\']+)["\']', no_script, re.I)
+              dups = [k for k, v in Counter(ids).items() if v > 1]
+              if dups:
+                  dup_ids.append(f"- `{p.name}`: duplicate IDs -> {', '.join(dups)}")
+
+          report.append(f"\n## Duplicate HTML IDs ({len(dup_ids)})")
+          report.extend(dup_ids or ["- Koi duplicate ID nahi mili."])
+
+          # 4. Missing app-theme.js & sitemap check
+          no_theme = [f"`{p.name}`" for p in html_files if p.name not in {"index.html", "404.html", "merge.html"} and "app-theme.js" not in p.read_text(encoding="utf-8", errors="ignore")]
+          report.append(f"\n## Inner Pages Missing `app-theme.js` ({len(no_theme)})")
+          report.append(", ".join(no_theme) if no_theme else "- Sabhi inner pages covered hain.")
+
+          sm = root / "sitemap.xml"
+          if sm.exists():
+              sm_text = sm.read_text(encoding="utf-8", errors="ignore")
+              missing_sm = [f"`{p.name}`" for p in html_files if p.name not in {"404.html"} and p.name not in sm_text]
+              report.append(f"\n## Pages Missing From `sitemap.xml` ({len(missing_sm)})")
+              report.append(", ".join(missing_sm) if missing_sm else "- Sabhi pages sitemap mein listed hain.")
+
+          # 5. Placeholder / stub clues
+          stubs = []
+          for p in html_files:
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              hits = re.findall(r'(coming soon|not implemented|TODO|FIXME|testing needed)', text, re.I)
+              if hits:
+                  stubs.append(f"- `{p.name}`: {', '.join(sorted(set(h.lower() for h in hits)))}")
+          report.append(f"\n## Stub / Incomplete Text Matches ({len(stubs)})")
+          report.extend(stubs or ["- Koi stub text nahi mila."])
+
+          output = "\n".join(report) + "\n"
+          print(output)
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_file:
+              with open(summary_file, "a", encoding="utf-8") as f:
+                  f.write(output)
+          PY
