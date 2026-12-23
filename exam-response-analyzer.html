@@ -155,35 +155,61 @@ async function readPdf(file,url,label,optional=false){
 }
 function parseAnswers(src,kind='key'){
  const map=new Map(),text=String(src||'').replace(/\r/g,'\n');
- const normalize=v=>{v=String(v||'').trim().toUpperCase();if(/^(—|–|-|NA|N\/A|UNATTEMPTED|NOT\s+ANSWERED|NOT\s+ATTEMPTED|NONE)$/.test(v))return '';const m=v.match(/^(?:OPTION\s*)?([A-H]|[1-8])\b/);return m?m[1]:''};
- const add=(id,value)=>{id=String(id||'').trim().replace(/^(?:Q(?:UESTION)?\s*)/i,'').replace(/[.:#]$/,'');const ans=normalize(value);if(id&&/^[-\w/]+$/.test(id)&&ans!=='')map.set(id,ans);else if(id&&ans==='')map.set(id,'')};
- const blocks=text.split(/(?=^\s*(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-])/im);
- for(const block of blocks){
-  const idMatch=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);
-  const id=idMatch?idMatch[1]:'';
-  if(!id)continue;
-  const correct=block.match(/(?:Correct\s*(?:Option|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=-]?\s*(?:Option\s*)?([A-H]|[1-8])/i);
-  const chosen=block.match(/(?:Chosen\s*Option|Selected\s*Option|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)/i);
+ const normalize=v=>{v=String(v||'').trim().toUpperCase();if(/^(—|–|-|NA|N\/A|UNATTEMPTED|NOT\s+ANSWERED|NOT\s+ATTEMPTED|NONE|NOT\s+AVAILABLE)$/.test(v))return '';const m=v.match(/^(?:OPTION\s*)?([A-H]|[1-8])\b/);return m?m[1]:''};
+ const add=(id,value)=>{id=String(id||'').trim().replace(/^(?:Q(?:UESTION)?\s*)/i,'').replace(/[.:#]$/,'');const ans=normalize(value);if(id&&/^[-\w/]+$/.test(id)&&ans!=='')map.set(id,ans)};
+ // 1) Labelled CBT blocks. Do not require labels to begin a PDF.js line:
+ // PDF.js may join adjacent table cells into one text line.
+ const label=/Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?/ig;
+ const starts=[];let hit;while((hit=label.exec(text))!==null)starts.push(hit.index);
+ for(let i=0;i<starts.length;i++){
+  const block=text.slice(starts[i],starts[i+1]??text.length);
+  const im=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);if(!im)continue;
+  const id=im[1];
+  const correct=block.match(/(?:Correct\s*(?:Option(?:\(s\))?|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8])\b/i);
+  const chosen=block.match(/(?:Chosen\s*Option|Selected\s*Option|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
   if(kind==='key'&&correct)add(id,correct[1]);
   if(kind==='response'&&chosen)add(id,chosen[1]);
-  if(kind==='both'){if(correct)add(id,correct[1]);if(chosen)map.set(id+'__chosen',normalize(chosen[1]));}
  }
  if(map.size)return map;
- const lines=text.split('\n');
+ // 2) NTA/CBT tabular PDFs: parse rows only after a matching column header.
+ const lines=text.split('\n').map(s=>s.trim()).filter(Boolean);
+ let keyHeader=-1,responseHeader=-1;
+ for(let i=0;i<lines.length;i++){
+  const l=lines[i].toLowerCase();
+  if(/question\s*id/.test(l)&&/(correct\s*option|correct\s*answer|official\s*answer)/.test(l))keyHeader=i;
+  if(/question\s*id/.test(l)&&/(chosen\s*option|selected\s*option|candidate\s*response)/.test(l))responseHeader=i;
+ }
+ const header=kind==='key'?keyHeader:responseHeader;
+ if(header>=0){
+  for(let i=header+1;i<lines.length;i++){
+   const line=lines[i];
+   if(/question\s*id/i.test(line)&&/(correct|chosen|selected)/i.test(line))break;
+   // Table row: question identifier followed by option code; response tables may
+   // contain intervening columns, so use the final standalone option token.
+   const idm=line.match(/^([A-Z0-9][A-Z0-9/_-]{2,})\b/);if(!idm)continue;
+   const tokens=line.slice(idm[0].length).match(/(?:^|\s)([A-H]|[1-8])(?=\s|$)/gi)||[];
+   if(tokens.length)add(idm[1],tokens[tokens.length-1].trim());
+  }
+  if(map.size)return map;
+ }
+ // 3) Simple manually entered list (e.g. "1 A"). Only accept this format
+ // when the content does not look like an unrecognised structured exam PDF.
+ if(/question\s*id|correct\s*option|chosen\s*option|selected\s*option|candidate\s*response/i.test(text))return map;
  for(const raw of lines){
-  const line=raw.trim();if(!line)continue;
-  let m=line.match(/^(?:Q(?:uestion)?\s*)?(\d{1,5})\s*(?:[.):,\-]|\s)\s*(?:(?:Option|Ans(?:wer)?|Marked|Selected)\s*)?([A-H]|[1-8]|—|–|-|NA|N\/A|UNATTEMPTED)?\s*$/i);
-  if(!m)m=line.match(/^(\d{1,5})\s*,\s*([A-H]|[1-8])?\s*$/i);
-  if(m)add(m[1],m[2]||'');
+  const line=raw.trim();let m=line.match(/^(?:Q(?:uestion)?\s*)?(\d{1,5})\s*[.):,\-]?\s+((?:Option\s*)?[A-H]|[1-8]|—|–|-|NA|N\/A|UNATTEMPTED)\s*$/i);
+  if(!m)m=line.match(/^(\d{1,5})\s*,\s*([A-H]|[1-8])\s*$/i);
+  if(m)add(m[1],m[2]);
  }
  return map;
 }
 function parseCbtPairs(src){
  const text=String(src||'').replace(/\r/g,'\n'),out={key:new Map(),response:new Map()};
- const blocks=text.split(/(?=^\s*(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-])/im);
- for(const block of blocks){
+ const labels=/Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?/ig,starts=[];let hit;
+ while((hit=labels.exec(text))!==null)starts.push(hit.index);
+ for(let i=0;i<starts.length;i++){
+  const block=text.slice(starts[i],starts[i+1]??text.length);
   const im=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);if(!im)continue;
-  const id=im[1],cm=block.match(/(?:Correct\s*(?:Option|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=-]?\s*(?:Option\s*)?([A-H]|[1-8])/i),rm=block.match(/(?:Chosen\s*Option|Selected\s*Option|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)/i);
+  const id=im[1],cm=block.match(/(?:Correct\s*(?:Option(?:\(s\))?|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8])\b/i),rm=block.match(/(?:Chosen\s*Option|Selected\s*Option|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
   if(cm)out.key.set(id,cm[1].toUpperCase());if(rm)out.response.set(id,/^(NA|NOT)/i.test(rm[1])?'':rm[1].toUpperCase());
  }
  return out;
@@ -235,7 +261,7 @@ $('calculate').onclick=()=>{
   score+=marks;rows.push({q,key:k,answer:a,result,marks});
  }
  if(!rows.length){$('analysisStatus').textContent='No comparable numbered questions found. Review the extracted answer lists and question numbering.';return}
- lastRows=rows;lastSummary={score:Number(score.toFixed(2)),correct:c,incorrect:w,unattempted:u,total:rows.length,positive,negative,unattemptedMarks:unattempted};
+ if(rows.length<10){$('analysisStatus').textContent='Only '+rows.length+' answer-key entries were detected. This may be an incomplete PDF extraction. Please review the detected answer lists carefully before trusting the score.';}lastRows=rows;lastSummary={score:Number(score.toFixed(2)),correct:c,incorrect:w,unattempted:u,total:rows.length,positive,negative,unattemptedMarks:unattempted};
  $('score').textContent=lastSummary.score;$('correct').textContent=c;$('incorrect').textContent=w;$('unattemptedCount').textContent=u;
  $('reportMeta').textContent=rows.length+' answer-key questions evaluated · '+(c+w)+' attempted · '+((c/rows.length)*100).toFixed(1)+'% correct among evaluated questions.';
  $('reportRows').replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');[r.q,r.key,r.answer||'—',r.result,r.marks].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});return tr}));
