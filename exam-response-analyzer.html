@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f2fd">
+<title>Exam Response Sheet Analyzer — SF PDF Tools</title>
+<meta name="description" content="Analyze an exam response sheet against an answer key, calculate marks and export a question-wise score report in your browser.">
+<link rel="icon" type="image/png" href="./ExamPhoto_512x512.png?v=3">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6fe;color:#111827;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:820px;margin:24px auto;padding:16px}.brand{display:inline-flex;align-items:center;gap:10px;color:#6d28d9;text-decoration:none;font-size:20px;font-weight:800}.brand img{width:42px;height:42px;object-fit:contain;border-radius:11px;background:#fff}
+h1{font-size:clamp(25px,5vw,34px);margin:22px 0 8px;line-height:1.2}h2{font-size:19px;margin:0 0 8px}p{color:#64748b;line-height:1.6}.box{background:#fff;border:1px solid #eae4fa;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 6px 20px #6d28d90d}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #dcd5ee;border-radius:12px;background:#fff;color:#18213b;font:inherit}textarea{min-height:150px;resize:vertical;line-height:1.5}button{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(90deg,#7c3aed,#9333ea);color:#fff;font-weight:700;cursor:pointer;min-height:44px}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#f1eafe;color:#6d28d9}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.status{font-size:13px;color:#176348;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:9px}.hint{font-size:12px;color:#7b8498}.warn{background:#fff8e7;border:1px solid #f0dfb4;border-radius:12px;padding:12px;color:#765a1b;font-size:13px;line-height:1.5}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stat{background:#f6f2ff;border:1px solid #e8defd;border-radius:14px;padding:12px;text-align:center}.stat strong{display:block;font-size:22px;color:#6d28d9}.stat span{font-size:11px;color:#64748b}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid #eee8f8;text-align:left;white-space:nowrap}th{background:#f6f2ff;color:#4c367c}
+.sf-footer{max-width:820px;margin:18px auto 28px;padding:16px;text-align:center;font-size:12.5px;line-height:1.5;color:#77829a}.sf-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:8px}.sf-footer a{color:#6d28d9;text-decoration:none;font-weight:600}.sf-footer strong{color:#1b2540}
+@media(max-width:560px){.wrap{padding:12px}.box{padding:14px}.row{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="./index.html"><img src="./ExamPhoto_512x512.png?v=3" alt="">SF PDF Tools</a>
+<h1>Exam Response Sheet Analyzer</h1>
+<p>Compare a candidate's recorded answers with an answer key, calculate marks and export a question-wise score report. Processing runs in this browser.</p>
+<section class="box">
+<h2>1. Add answer key and response sheet</h2>
+<p class="hint">Upload selectable-text PDFs or paste the answers manually. Scanned PDFs may need OCR elsewhere; verify extracted text before calculating.</p>
+<div class="row">
+<div><label for="keyPdf">Answer key PDF (optional)</label><input id="keyPdf" type="file" accept="application/pdf,.pdf"><div class="actions"><button class="secondary" id="extractKey" type="button">Extract key PDF text</button></div></div>
+<div><label for="responsePdf">Response sheet PDF (optional)</label><input id="responsePdf" type="file" accept="application/pdf,.pdf"><div class="actions"><button class="secondary" id="extractResponse" type="button">Extract response PDF text</button></div></div>
+</div>
+<div class="row">
+<div><label for="keyText">Correct answers</label><textarea id="keyText" placeholder="Example:&#10;1 A&#10;2 C&#10;3 B&#10;4 D"></textarea></div>
+<div><label for="responseText">Candidate's selected answers</label><textarea id="responseText" placeholder="Example:&#10;1 A&#10;2 B&#10;3 —&#10;4 D"></textarea></div>
+</div>
+<p class="hint">Supported manual formats include “1 A”, “Q1: A”, “1,A” and “Question 1 - A”. Use one question per line. Blank, —, NA or Unattempted means no answer.</p>
+<div id="extractStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+<section class="box">
+<h2>2. Marking scheme</h2>
+<div class="row">
+<div><label for="positive">Marks for each correct answer</label><input id="positive" type="number" value="4" step="0.25"></div>
+<div><label for="negative">Penalty for each incorrect answer</label><input id="negative" type="number" value="1" min="0" step="0.25"></div>
+</div>
+<div class="row">
+<div><label for="unattempted">Marks for unattempted</label><input id="unattempted" type="number" value="0" step="0.25"></div>
+<div><label for="totalQuestions">Optional total questions</label><input id="totalQuestions" type="number" min="1" placeholder="Use answer-key count"></div>
+</div>
+<button id="analyze" type="button">Analyze Response Sheet</button>
+<div id="analysisStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+<section class="box" id="resultBox" hidden>
+<h2>3. Score report</h2>
+<div class="summary">
+<div class="stat"><strong id="score">0</strong><span>Estimated marks</span></div>
+<div class="stat"><strong id="correct">0</strong><span>Correct</span></div>
+<div class="stat"><strong id="incorrect">0</strong><span>Incorrect</span></div>
+<div class="stat"><strong id="unattemptedCount">0</strong><span>Unattempted</span></div>
+</div>
+<p id="reportMeta" class="hint"></p>
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Key</th><th>Selected</th><th>Result</th><th>Marks</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+<div class="actions"><button id="downloadCsv" type="button">Download CSV Report</button><button id="printReport" class="secondary" type="button">Print Scorecard</button></div>
+<p class="hint">This is an estimate based only on the key, answers and marking rules you supplied. It is not an official result or eligibility decision.</p>
+</section>
+<p class="warn">Important: PDF text extraction cannot reliably read every exam portal's layout, scanned image, table or multi-section answer sheet. Check both answer lists carefully before analysis. This tool does not infer an official answer key and does not send your files to a server.</p>
+</main>
+<footer class="sf-footer"><div class="sf-footer-links"><a href="./index.html">Home</a><a href="./about.html">About</a><a href="./privacy-policy.html">Privacy Policy</a><a href="./terms.html">Terms &amp; Conditions</a><a href="./contact.html">Contact</a></div><div>© 2026 <strong>SF PDF Tools</strong>. All rights reserved. · Fast &amp; private browser tools.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $=id=>document.getElementById(id);
+async function extractPdf(file){if(!file)throw Error('Choose a PDF first.');if(!/\.pdf$/i.test(file.name)||(file.type&&file.type!=='application/pdf'))throw Error('Choose a valid PDF file.');if(file.size>40*1024*1024)throw Error('PDF must be smaller than 40 MB.');if(!window.pdfjsLib)throw Error('PDF text library did not load. Check your internet connection.');const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;if(doc.numPages>150)throw Error('For browser stability, extraction is limited to 150 pages.');let output='';for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n),content=await page.getTextContent();let lastY=null,line='';for(const item of content.items){if(!item.str)continue;const y=Math.round(item.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){output+=line.trim()+'\n';line=''}line+=item.str+' ';lastY=y}if(line.trim())output+=line.trim()+'\n';output+='\n';page.cleanup()}return output}
+$('extractKey').onclick=async()=>{const b=$('extractKey');b.disabled=true;$('extractStatus').textContent='Extracting answer-key text…';try{$('keyText').value=await extractPdf($('keyPdf').files[0]);$('extractStatus').textContent='Answer-key text extracted. Review and correct it before analysis.'}catch(e){$('extractStatus').textContent=e.message||'Could not extract answer key.'}finally{b.disabled=false}};
+$('extractResponse').onclick=async()=>{const b=$('extractResponse');b.disabled=true;$('extractStatus').textContent='Extracting response-sheet text…';try{$('responseText').value=await extractPdf($('responsePdf').files[0]);$('extractStatus').textContent='Response text extracted. Review and correct it before analysis.'}catch(e){$('extractStatus').textContent=e.message||'Could not extract response sheet.'}finally{b.disabled=false}};
+function parseAnswers(text){const map=new Map(),lines=String(text||'').replace(/\r/g,'\n').split(/[\n;]+/);for(const raw of lines){const line=raw.trim();if(!line)continue;const m=line.match(/^(?:Q(?:uestion)?\s*)?(\d{1,4})\s*(?:[.):,\-]|\s)\s*(?:(?:Option|Ans(?:wer)?)\s*)?([A-E]|[1-5]|—|–|-|NA|N\/A|UNATTEMPTED)?\s*$/i);if(m){const id=String(Number(m[1])),ans=(m[2]||'').toUpperCase();map.set(id,/^(—|–|-|NA|N\/A|UNATTEMPTED)$/.test(ans)?'':ans);continue}const csv=line.match(/^(\d{1,4})\s*,\s*([A-E]|[1-5])?\s*$/i);if(csv)map.set(String(Number(csv[1])),(csv[2]||'').toUpperCase())}return map}
+let lastRows=[];
+$('analyze').onclick=()=>{const key=parseAnswers($('keyText').value),response=parseAnswers($('responseText').value),positive=Number($('positive').value),negative=Number($('negative').value),unattempted=Number($('unattempted').value),totalInput=Number($('totalQuestions').value);if(!key.size){$('analysisStatus').textContent='Could not find answer-key entries. Use one answer per line, such as “1 A”.';return}if(!Number.isFinite(positive)||positive<0||!Number.isFinite(negative)||negative<0||!Number.isFinite(unattempted)){ $('analysisStatus').textContent='Enter valid marking values.';return}const maxQuestion= Math.max(...[...key.keys(),...response.keys()].map(Number)),total=totalInput>0?Math.floor(totalInput):Math.max(key.size,maxQuestion);if(total>10000){$('analysisStatus').textContent='Question count cannot exceed 10,000.';return}const rows=[];let c=0,w=0,u=0,score=0;for(let q=1;q<=total;q++){const k=key.get(String(q));if(!k)continue;const a=response.get(String(q))||'';let result,marks;if(!a){result='Unattempted';marks=unattempted;u++}else if(a===k){result='Correct';marks=positive;c++}else{result='Incorrect';marks=-negative;w++}score+=marks;rows.push({q,key:k,answer:a,result,marks})}if(!rows.length){$('analysisStatus').textContent='No matching numbered questions found. Check question numbering and key format.';return}lastRows=rows;$('score').textContent=Number(score.toFixed(2)).toString();$('correct').textContent=c;$('incorrect').textContent=w;$('unattemptedCount').textContent=u;$('reportMeta').textContent=rows.length+' questions evaluated · '+(c+w)+' attempted · '+(rows.length?((c/rows.length)*100).toFixed(1):'0')+'% correct among evaluated questions.';$('reportRows').replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');[r.q,r.key,r.answer||'—',r.result,r.marks].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});return tr}));$('resultBox').hidden=false;$('analysisStatus').textContent='Analysis complete. Verify the question list and marking scheme before relying on the estimate.'};
+$('downloadCsv').onclick=()=>{if(!lastRows.length)return;const rows=[['Question','Correct Answer','Selected Answer','Result','Marks'],...lastRows.map(r=>[r.q,r.key,r.answer,r.result,r.marks])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='sf-exam-response-report.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)};
+$('printReport').onclick=()=>window.print();
+</script>
+<script src="./app-theme.js"></script>
+</body></html>
