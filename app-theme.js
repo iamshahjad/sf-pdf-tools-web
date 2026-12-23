@@ -150,14 +150,36 @@
 
     applySavedTheme();
 
-    // Old blue "SF" badge ko official PNG logo (ExamPhoto_512x512.png) se replace karein
+    // Old blue "SF" badge ko official PNG logo se replace karein aur brand title bada/bold karein
     document.querySelectorAll("div, span, a").forEach((el) => {
       if (el.children.length === 0 && (el.textContent || "").trim() === "SF") {
         const r = el.getBoundingClientRect();
         if (r.width >= 24 && r.width <= 68 && r.height >= 24 && r.height <= 68) {
           el.classList.add("sf-up-logo");
           el.setAttribute("aria-label", "SF PDF Tools");
+          const p = el.parentElement;
+          if (p && p.tagName !== "HEADER" && p.tagName !== "BODY" && p.tagName !== "MAIN") {
+            const txt = (p.textContent || "").replace(/\s+/g, " ").trim();
+            if (/pdf\s*tools/i.test(txt) && txt.length <= 24) {
+              p.classList.add("sf-up-brand");
+            }
+          }
         }
+      }
+    });
+
+    // Fallback: agar kisi page ke header mein pehle se <img> logo laga ho
+    document.querySelectorAll("header a, header span, header div, header strong, header h1").forEach((node) => {
+      if (node.closest(".sf-up-brand")) return;
+      const ownText = Array.from(node.childNodes)
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => n.textContent || "")
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const fullText = (node.textContent || "").replace(/\s+/g, " ").trim();
+      if (fullText === "SF PDF Tools" && (ownText.includes("SF") || ownText.includes("PDF Tools"))) {
+        node.classList.add("sf-up-brand");
       }
     });
 
@@ -275,6 +297,18 @@
           display: inline-block !important;
           overflow: hidden !important;
           flex-shrink: 0 !important;
+        }
+        .sf-up-brand,
+        .sf-up-brand span:not(.sf-up-logo),
+        .sf-up-brand strong,
+        .sf-up-brand a {
+          font-size: clamp(19px, 5vw, 22px) !important;
+          font-weight: 900 !important;
+          letter-spacing: -0.025em !important;
+          line-height: 1.15 !important;
+        }
+        .sf-up-brand .sf-up-logo {
+          font-size: 0 !important;
         }
         input[type="text"], input[type="number"], input[type="search"],
         input[type="password"], input[type="email"], input[type="url"],
