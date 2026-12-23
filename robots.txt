@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://iamshahjad.github.io/sf-pdf-tools-web/sitemap.xml
