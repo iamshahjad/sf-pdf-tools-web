@@ -22,4 +22,6 @@ $('clear').onclick=()=>{searchToken++;$('query').value='';$('searchInfo').textCo
 $('download').onclick=()=>{if(!fileBlob)return;const u=URL.createObjectURL(fileBlob),a=document.createElement('a');a.href=u;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 $('print').onclick=()=>{if(!fileBlob)return;const u=URL.createObjectURL(fileBlob),w=window.open(u,'_blank');if(w){w.addEventListener('load',()=>{try{w.focus();w.print()}catch(e){say('Print could not be started. Use the browser print option.') }},{once:true});setTimeout(()=>URL.revokeObjectURL(u),60000)}else{URL.revokeObjectURL(u);say('Pop-up blocked. Use Download original and print it.')}};
 window.addEventListener('pagehide',()=>{fileLoadToken++;renderToken++;thumbToken++;searchToken++;if(renderTask){try{renderTask.cancel()}catch{}renderTask=null}const closingPdf=pdf;pdf=null;fileBlob=null;if(closingPdf){try{closingPdf.destroy()}catch{}}});
-</script></body></html>
+</script>
+<script src="./app-theme.js"></script>
+</body></html>
