@@ -1,9 +1,22 @@
 (() => {
+  if (document.body && document.body.dataset.sfNative === "true") return;
+
+  const pageName = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const HUB_PAGES = new Set([
+    "image-tools.html",
+    "pdf-pro-tools.html",
+    "advanced-pdf-tools.html",
+    "scanner-ocr-qr.html",
+    "conversion-tools.html",
+    "pdf-security-management.html",
+    "security-repair.html"
+  ]);
+
   const applySavedTheme = () => {
     let mode = "light";
     try { mode = localStorage.getItem("sf-theme") || "light"; } catch (_) {}
     const resolved = mode === "system"
-      ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : mode;
     document.documentElement.setAttribute("data-theme", resolved);
   };
@@ -13,8 +26,7 @@
     if (!m) return false;
     const r = Number(m[1]), b = Number(m[3]);
     const a = m[4] === undefined ? 1 : Number(m[4]);
-    if (a < 0.25) return false;
-    return b - r >= 22 && r < 185;
+    return a >= 0.25 && b - r >= 22 && r < 185;
   };
 
   const cleanLabel = (raw) => {
@@ -32,6 +44,7 @@
   };
 
   const buildCompactTabs = () => {
+    if (!HUB_PAGES.has(pageName)) return;
     if (document.querySelector(".sf-tool-tabs")) return;
 
     const candidates = Array.from(document.querySelectorAll("section, article, div")).filter((el) => {
@@ -57,18 +70,15 @@
     for (const [, list] of groups.entries()) {
       if (list.length >= 2 && list.length > bestGroup.length) bestGroup = list;
     }
-
     if (bestGroup.length < 2) return;
 
     const bar = document.createElement("div");
     bar.className = "sf-tool-tabs";
     bar.setAttribute("role", "tablist");
-    bar.setAttribute("aria-label", "Switch tool");
 
     const activate = (idx, shouldScroll = false) => {
       bestGroup.forEach((card, i) => {
-        const show = idx === "all" || i === idx;
-        card.classList.toggle("sf-tab-hidden", !show);
+        card.classList.toggle("sf-tab-hidden", idx !== "all" && i !== idx);
       });
       bar.querySelectorAll(".sf-tab-pill").forEach((btn) => {
         const match = btn.dataset.tabIdx === String(idx);
@@ -106,21 +116,19 @@
   const enhance = () => {
     applySavedTheme();
 
-    // Dark-blue "SF" badge ko lavender app badge mein badlo
     document.querySelectorAll("div, span, a").forEach((el) => {
       if (el.children.length === 0 && (el.textContent || "").trim() === "SF") {
-        const rect = el.getBoundingClientRect();
-        if (rect.width >= 24 && rect.width <= 68 && rect.height >= 24 && rect.height <= 68) {
+        const r = el.getBoundingClientRect();
+        if (r.width >= 24 && r.width <= 68 && r.height >= 24 && r.height <= 68) {
           el.classList.add("sf-up-logo");
         }
       }
     });
 
-    // Primary blue buttons vs secondary buttons identify karo
     document.querySelectorAll('button, input[type="submit"], a.btn, a[class*="button"]').forEach((el) => {
       if (el.classList.contains("sf-tab-pill")) return;
       const cs = window.getComputedStyle(el);
-      const cls = (el.className || "").toString().toLowerCase();
+      const cls = String(el.className || "").toLowerCase();
       if (el.matches('input[type="submit"]') || cls.includes("primary") || isBluePrimary(cs.backgroundColor)) {
         el.classList.add("sf-up-primary");
       } else if (cs.borderStyle !== "none" || cs.backgroundColor !== "rgba(0, 0, 0, 0)") {
@@ -128,7 +136,6 @@
       }
     });
 
-    // File input rows ko mobile par wrap karne do
     document.querySelectorAll('input[type="file"]').forEach((fileInput) => {
       const parent = fileInput.parentElement;
       if (parent && window.getComputedStyle(parent).display === "flex") {
@@ -137,7 +144,6 @@
       }
     });
 
-    // Lavender app theme + compact mobile spacing CSS
     if (!document.getElementById("sf-app-theme-override")) {
       const style = document.createElement("style");
       style.id = "sf-app-theme-override";
@@ -166,61 +172,26 @@
           --sf-violet-deep: #c4b5fd;
           --sf-violet-soft: #2e2455;
         }
-
         body {
           background: var(--sf-bg) !important;
           color: var(--sf-ink) !important;
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif !important;
-          padding-bottom: 72px !important;
-        }
-
-        header {
-          margin-bottom: 8px !important;
-          padding-top: 8px !important;
-          padding-bottom: 8px !important;
+          padding-bottom: 70px !important;
         }
         [data-theme="dark"] header {
           background: rgba(20, 16, 36, 0.96) !important;
           border-bottom-color: var(--sf-line) !important;
         }
-
-        main { padding-top: 6px !important; padding-bottom: 14px !important; }
-
-        h1 {
-          font-size: clamp(21px, 5vw, 28px) !important;
-          line-height: 1.2 !important;
-          margin: 4px 0 6px !important;
-          color: var(--sf-ink) !important;
-        }
-        h2, h3 {
-          font-size: 16.5px !important;
-          margin: 0 0 10px !important;
-          color: var(--sf-ink) !important;
-        }
-        label, strong { color: var(--sf-ink) !important; }
-        label {
-          font-size: 13px !important;
-          margin-top: 7px !important;
-          margin-bottom: 3px !important;
-        }
-        p, small, .muted, .subtitle, .hint {
-          color: var(--sf-muted) !important;
-          font-size: 13px !important;
-          line-height: 1.42 !important;
-        }
+        h1, h2, h3, label, strong { color: var(--sf-ink) !important; }
+        p, small, .muted, .subtitle, .hint { color: var(--sf-muted) !important; }
         a { color: var(--sf-violet-deep) !important; }
-
-        .card, .panel, .tool-card, .tool-panel, .viewer-box, .controls-card, .section-card, main > section {
+        .card, .panel, .tool-card, .tool-panel, .viewer-box, .controls-card, .section-card {
           background: var(--sf-surface) !important;
-          border: 1px solid var(--sf-line) !important;
+          border-color: var(--sf-line) !important;
           border-radius: 18px !important;
-          padding: 14px 13px !important;
-          margin-bottom: 12px !important;
           box-shadow: 0 6px 18px rgba(109, 40, 217, 0.06) !important;
         }
-
         .sf-tab-hidden { display: none !important; }
-
         .sf-tool-tabs {
           display: flex;
           gap: 7px;
@@ -234,7 +205,6 @@
           background: var(--sf-bg);
         }
         .sf-tool-tabs::-webkit-scrollbar { display: none; }
-
         .sf-tab-pill {
           border: 1.5px solid var(--sf-line) !important;
           background: var(--sf-surface) !important;
@@ -245,19 +215,16 @@
           font-weight: 700 !important;
           white-space: nowrap !important;
           cursor: pointer !important;
-          box-shadow: none !important;
           flex-shrink: 0 !important;
         }
         .sf-tab-pill.is-active {
           background: linear-gradient(90deg, var(--sf-violet), var(--sf-violet-2)) !important;
           border-color: transparent !important;
-          color: #ffffff !important;
-          box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25) !important;
+          color: #fff !important;
         }
-
         .sf-up-logo {
           position: relative !important;
-          background: #ffffff !important;
+          background: #fff !important;
           color: #4f46e5 !important;
           border: 1.5px solid #c4b5fd !important;
           border-radius: 12px !important;
@@ -275,39 +242,18 @@
           padding: 1px 2.5px;
           border-radius: 3px;
           background: #dc2626;
-          color: #ffffff;
+          color: #fff;
         }
-
-        input[type="text"],
-        input[type="number"],
-        input[type="search"],
-        input[type="password"],
-        input[type="email"],
-        input[type="url"],
-        select,
-        textarea {
+        input[type="text"], input[type="number"], input[type="search"],
+        input[type="password"], input[type="email"], input[type="url"],
+        select, textarea {
           background: var(--sf-soft) !important;
           color: var(--sf-ink) !important;
           border: 1.5px solid var(--sf-line) !important;
           border-radius: 12px !important;
-          padding: 8px 11px !important;
-          margin-bottom: 7px !important;
           max-width: 100% !important;
           box-sizing: border-box !important;
-          font-size: 14px !important;
         }
-
-        input[type="text"]:focus,
-        input[type="number"]:focus,
-        input[type="search"]:focus,
-        input[type="password"]:focus,
-        select:focus,
-        textarea:focus {
-          border-color: #a78bfa !important;
-          outline: none !important;
-          box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
-        }
-
         input[type="file"] {
           width: 100% !important;
           max-width: 100% !important;
@@ -317,8 +263,6 @@
           border: 1.5px dashed #c4b5fd !important;
           border-radius: 12px !important;
           padding: 6px 8px !important;
-          margin-bottom: 7px !important;
-          font-size: 13px !important;
         }
         input[type="file"]::file-selector-button {
           background: var(--sf-violet-soft) !important;
@@ -330,47 +274,34 @@
           font-weight: 700 !important;
           cursor: pointer !important;
         }
-
-        button.sf-up-primary,
-        input[type="submit"].sf-up-primary,
-        a.sf-up-primary {
+        button.sf-up-primary, input[type="submit"].sf-up-primary, a.sf-up-primary {
           background: linear-gradient(90deg, var(--sf-violet) 0%, var(--sf-violet-2) 100%) !important;
-          color: #ffffff !important;
+          color: #fff !important;
           border: 0 !important;
           border-radius: 12px !important;
-          padding: 10px 16px !important;
           font-weight: 700 !important;
-          font-size: 14px !important;
-          box-shadow: 0 6px 16px rgba(124, 58, 237, 0.24) !important;
         }
         button.sf-up-primary:disabled {
           background: var(--sf-violet-soft) !important;
           color: var(--sf-violet-deep) !important;
           opacity: 0.78 !important;
-          box-shadow: none !important;
         }
-
-        button.sf-up-secondary,
-        a.sf-up-secondary {
+        button.sf-up-secondary, a.sf-up-secondary {
           background: var(--sf-soft) !important;
           color: var(--sf-violet-deep) !important;
           border: 1px solid var(--sf-line) !important;
           border-radius: 11px !important;
           font-weight: 600 !important;
         }
-
         .sf-home-fab {
           position: fixed;
           right: 14px;
           bottom: 14px;
           z-index: 50;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
           padding: 9px 14px;
           border-radius: 999px;
           background: linear-gradient(90deg, var(--sf-violet), var(--sf-violet-2));
-          color: #ffffff !important;
+          color: #fff !important;
           text-decoration: none !important;
           font-size: 12.5px;
           font-weight: 700;
@@ -380,13 +311,11 @@
       document.head.appendChild(style);
     }
 
-    // Multi-tool pages par sticky pill tabs banao (scrolling kam karne ke liye)
     buildCompactTabs();
 
-    // Agar page par index.html ka link na ho to floating Home pill jodo
     const hasHomeLink = Array.from(document.querySelectorAll("a[href]")).some((a) => {
-      const href = a.getAttribute("href") || "";
-      return href === "./index.html" || href === "index.html" || href === "/" || href === "./";
+      const h = a.getAttribute("href") || "";
+      return h === "./index.html" || h === "index.html" || h === "/" || h === "./";
     });
     if (!hasHomeLink && !document.querySelector(".sf-home-fab")) {
       const fab = document.createElement("a");
