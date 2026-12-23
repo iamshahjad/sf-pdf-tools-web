@@ -31,31 +31,35 @@ details{border:1px solid #eae4fa;border-radius:12px;padding:12px;margin-top:12px
 <h2><span class="step">1</span>Upload exam PDFs</h2>
 <div class="grid">
 <div class="field">
-<label for="keyPdf">Official answer key PDF</label>
+<label for="keyPdf">Answer key / question paper PDF</label>
 <input id="keyPdf" type="file" accept="application/pdf,.pdf">
-<p class="hint">Final answer / correct options published by the exam authority.</p>
+<label for="keyUrl">Or paste its PDF link</label>
+<input id="keyUrl" type="url" inputmode="url" placeholder="https://example.com/answer-key.pdf">
+<p class="hint">Supports CBT PDFs containing question IDs, questions, options and official correct answers.</p>
 </div>
 <div class="field">
-<label for="responsePdf">Candidate response sheet PDF</label>
+<label for="responsePdf">Candidate response sheet PDF (if separate)</label>
 <input id="responsePdf" type="file" accept="application/pdf,.pdf">
-<p class="hint">Should contain candidate details and their marked / selected answers.</p>
+<label for="responseUrl">Or paste its PDF link</label>
+<input id="responseUrl" type="url" inputmode="url" placeholder="https://example.com/response-sheet.pdf">
+<p class="hint">For exams such as UGC NET, add the separate recorded-response PDF here. Leave blank if one PDF contains both correct and selected answers.</p>
 </div>
 </div>
 <button id="process" class="full" type="button">Read PDFs &amp; Find Answers</button>
 <div id="processStatus" class="status" role="status" aria-live="polite"></div>
 <details id="reviewDetails" hidden>
-<summary>Review / correct extracted answers</summary>
-<p class="hint">PDF layouts vary by exam. Check these fields before calculating. Use one question per line, e.g. 1 A.</p>
-<label for="keyText">Answer key (question number + correct option)</label>
+<summary>Review / correct detected answers</summary>
+<p class="hint">PDF layouts vary by exam. Detected question IDs and options are shown below. Review them before calculating. You can still enter simple lines such as 1 A.</p>
+<label for="keyText">Answer key (question ID / number + correct option)</label>
 <textarea id="keyText" placeholder="1 A&#10;2 C&#10;3 B"></textarea>
-<label for="responseText">Candidate responses (question number + selected option; blank / — = unattempted)</label>
+<label for="responseText">Candidate responses (question ID / number + selected option; blank / — = unattempted)</label>
 <textarea id="responseText" placeholder="1 A&#10;2 B&#10;3 —"></textarea>
 </details>
 </section>
 
 <section class="box">
 <h2><span class="step">2</span>Candidate details</h2>
-<p class="hint">Details are auto-detected from the response sheet where possible. Review and correct them before creating the marksheet.</p>
+<p class="hint">Details are auto-detected from the supplied PDF documents where possible. Review and correct them before creating the marksheet.</p>
 <div class="fields">
 <div class="field"><label for="candidateName">Candidate name</label><input id="candidateName" autocomplete="name" placeholder="Auto-detected / enter name"></div>
 <div class="field"><label for="rollNumber">Roll number</label><input id="rollNumber" placeholder="Auto-detected / enter roll number"></div>
@@ -105,12 +109,28 @@ const $=id=>document.getElementById(id);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 let lastRows=[],lastSummary=null;
 const MAX_SIZE=40*1024*1024,MAX_PAGES=80;
-async function readPdf(file,label){
- if(!file)throw Error('Please select '+label+'.');
- if(!/\.pdf$/i.test(file.name)||(file.type&&file.type!=='application/pdf'))throw Error('Please choose a valid PDF for '+label+'.');
- if(file.size>MAX_SIZE)throw Error('Each PDF must be 40 MB or smaller.');
+async function getPdfBytes(file,url,label){
+ if(file){
+  if(!/\.pdf$/i.test(file.name)||(file.type&&file.type!=='application/pdf'))throw Error('Please choose a valid PDF for '+label+'.');
+  if(file.size>MAX_SIZE)throw Error('Each PDF must be 40 MB or smaller.');
+  return await file.arrayBuffer();
+ }
+ if(!url)return null;
+ let parsed;try{parsed=new URL(url)}catch(e){throw Error('Please enter a valid direct PDF link for '+label+'.')}
+ if(parsed.protocol!=='https:')throw Error('For secure access, PDF links must use HTTPS.');
+ const response=await fetch(parsed.href,{mode:'cors',credentials:'omit'});
+ if(!response.ok)throw Error('Could not fetch '+label+' (HTTP '+response.status+'). Check the link or upload the PDF instead.');
+ const type=(response.headers.get('content-type')||'').toLowerCase();
+ const bytes=await response.arrayBuffer();
+ if(bytes.byteLength>MAX_SIZE)throw Error(label+' must be 40 MB or smaller.');
+ if(bytes.byteLength<5||new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')throw Error(label+' link did not return a direct PDF file.');
+ return bytes;
+}
+async function readPdf(file,url,label,optional=false){
+ const bytes=await getPdfBytes(file,url,label);
+ if(!bytes){if(optional)return {text:'',ocrUsed:false,pages:0};throw Error('Please upload or paste a PDF link for '+label+'.')}
  if(!window.pdfjsLib)throw Error('PDF reader library did not load. Check your internet connection and retry.');
- const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+ const doc=await pdfjsLib.getDocument({data:bytes}).promise;
  if(doc.numPages>MAX_PAGES)throw Error('For browser stability, each PDF is limited to '+MAX_PAGES+' pages.');
  let text='',ocrUsed=false;
  for(let n=1;n<=doc.numPages;n++){
@@ -133,15 +153,40 @@ async function readPdf(file,label){
  }
  return {text,ocrUsed,pages:doc.numPages};
 }
-function parseAnswers(src){
- const map=new Map(),lines=String(src||'').replace(/\r/g,'\n').split(/[\n;]+/);
+function parseAnswers(src,kind='key'){
+ const map=new Map(),text=String(src||'').replace(/\r/g,'\n');
+ const normalize=v=>{v=String(v||'').trim().toUpperCase();if(/^(—|–|-|NA|N\/A|UNATTEMPTED|NOT\s+ANSWERED|NOT\s+ATTEMPTED|NONE)$/.test(v))return '';const m=v.match(/^(?:OPTION\s*)?([A-H]|[1-8])\b/);return m?m[1]:''};
+ const add=(id,value)=>{id=String(id||'').trim().replace(/^(?:Q(?:UESTION)?\s*)/i,'').replace(/[.:#]$/,'');const ans=normalize(value);if(id&&/^[-\w/]+$/.test(id)&&ans!=='')map.set(id,ans);else if(id&&ans==='')map.set(id,'')};
+ const blocks=text.split(/(?=^\s*(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-])/im);
+ for(const block of blocks){
+  const idMatch=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);
+  const id=idMatch?idMatch[1]:'';
+  if(!id)continue;
+  const correct=block.match(/(?:Correct\s*(?:Option|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=-]?\s*(?:Option\s*)?([A-H]|[1-8])/i);
+  const chosen=block.match(/(?:Chosen\s*Option|Selected\s*Option|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)/i);
+  if(kind==='key'&&correct)add(id,correct[1]);
+  if(kind==='response'&&chosen)add(id,chosen[1]);
+  if(kind==='both'){if(correct)add(id,correct[1]);if(chosen)map.set(id+'__chosen',normalize(chosen[1]));}
+ }
+ if(map.size)return map;
+ const lines=text.split('\n');
  for(const raw of lines){
   const line=raw.trim();if(!line)continue;
-  let m=line.match(/^(?:Q(?:uestion)?\s*)?(\d{1,4})\s*(?:[.):,\-]|\s)\s*(?:(?:Option|Ans(?:wer)?|Marked|Selected)\s*)?([A-F]|[1-6]|—|–|-|NA|N\/A|UNATTEMPTED)?\s*$/i);
-  if(!m)m=line.match(/^(\d{1,4})\s*,\s*([A-F]|[1-6])?\s*$/i);
-  if(m){const ans=(m[2]||'').toUpperCase();map.set(String(Number(m[1])),/^(—|–|-|NA|N\/A|UNATTEMPTED)$/.test(ans)?'':ans)}
+  let m=line.match(/^(?:Q(?:uestion)?\s*)?(\d{1,5})\s*(?:[.):,\-]|\s)\s*(?:(?:Option|Ans(?:wer)?|Marked|Selected)\s*)?([A-H]|[1-8]|—|–|-|NA|N\/A|UNATTEMPTED)?\s*$/i);
+  if(!m)m=line.match(/^(\d{1,5})\s*,\s*([A-H]|[1-8])?\s*$/i);
+  if(m)add(m[1],m[2]||'');
  }
  return map;
+}
+function parseCbtPairs(src){
+ const text=String(src||'').replace(/\r/g,'\n'),out={key:new Map(),response:new Map()};
+ const blocks=text.split(/(?=^\s*(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-])/im);
+ for(const block of blocks){
+  const im=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);if(!im)continue;
+  const id=im[1],cm=block.match(/(?:Correct\s*(?:Option|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=-]?\s*(?:Option\s*)?([A-H]|[1-8])/i),rm=block.match(/(?:Chosen\s*Option|Selected\s*Option|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)/i);
+  if(cm)out.key.set(id,cm[1].toUpperCase());if(rm)out.response.set(id,/^(NA|NOT)/i.test(rm[1])?'':rm[1].toUpperCase());
+ }
+ return out;
 }
 function candidateDetails(text){
  const t=String(text||'').replace(/\r/g,'\n');
@@ -156,28 +201,36 @@ function candidateDetails(text){
  };
 }
 $('process').onclick=async()=>{
- const btn=$('process');btn.disabled=true;$('processStatus').textContent='Reading PDFs…';
+ const btn=$('process');btn.disabled=true;$('processStatus').textContent='Reading PDF documents…';
  try{
-  const [key,res]=await Promise.all([readPdf($('keyPdf').files[0],'Answer key'),readPdf($('responsePdf').files[0],'Response sheet')]);
+  const [key,res]=await Promise.all([
+   readPdf($('keyPdf').files[0],$('keyUrl').value.trim(),'Answer key',false),
+   readPdf($('responsePdf').files[0],$('responseUrl').value.trim(),'Candidate response sheet',true)
+  ]);
   $('keyText').value=key.text;$('responseText').value=res.text;
-  const details=candidateDetails(res.text);
+  const combined=key.text+'\n'+res.text,details=candidateDetails(combined);
   Object.entries(details).forEach(([id,value])=>{if(value&&!$(id).value)$(id).value=value});
+  const paired=parseCbtPairs(combined);
+  if(paired.key.size&&!parseAnswers(key.text,'key').size)$('keyText').value=Array.from(paired.key,([id,a])=>id+' '+a).join('\n');
+  if(paired.response.size&&!parseAnswers(res.text,'response').size)$('responseText').value=Array.from(paired.response,([id,a])=>id+' '+(a||'—')).join('\n');
   $('reviewDetails').hidden=false;$('reviewDetails').open=true;
-  const keyCount=parseAnswers(key.text).size,responseCount=parseAnswers(res.text).size;
-  $('processStatus').textContent='PDF reading finished. Answer-key entries detected: '+keyCount+'. Response entries detected: '+responseCount+'. OCR used: '+(key.ocrUsed||res.ocrUsed?'Yes':'No')+'. Please review extracted text and candidate details; correct any mistakes before calculation.';
+  const keyCount=parseAnswers($('keyText').value,'key').size,responseCount=parseAnswers($('responseText').value,'response').size;
+  const combinedResponse=paired.response.size>0;
+  $('processStatus').textContent='PDF reading finished. Correct answers detected: '+keyCount+'. Candidate responses detected: '+responseCount+'. OCR used: '+(key.ocrUsed||res.ocrUsed?'Yes':'No')+'. '+(res.pages?'Two documents processed.':combinedResponse?'Both correct and selected answers were found in the same PDF.':'Only one PDF supplied; candidate responses will need to be present in that PDF or entered in the review area.')+' Review detected answers before calculating.';
   $('analysisStatus').textContent='';
  }catch(e){$('processStatus').textContent=e.message||'Could not read these PDFs.'}
  finally{btn.disabled=false}
 };
 $('calculate').onclick=()=>{
- const key=parseAnswers($('keyText').value),response=parseAnswers($('responseText').value);
+ const key=parseAnswers($('keyText').value,'key'),response=parseAnswers($('responseText').value,'response');
  const positive=Number($('positive').value),negative=Number($('negative').value),unattempted=Number($('unattempted').value),totalInput=Number($('totalQuestions').value);
  if(!key.size){$('analysisStatus').textContent='No numbered answer-key entries found. Open “Review / correct extracted answers” and enter answers like 1 A, 2 C.';return}
  if(!Number.isFinite(positive)||positive<0||!Number.isFinite(negative)||negative<0||!Number.isFinite(unattempted)){ $('analysisStatus').textContent='Please enter valid marking values.';return}
- const maxQ=Math.max(...[...key.keys(),...response.keys()].map(Number)),total=totalInput>0?Math.floor(totalInput):Math.max(key.size,maxQ);
- if(total>10000){$('analysisStatus').textContent='Question count cannot exceed 10,000.';return}
+ const ids=[...new Set([...key.keys(),...response.keys()])].filter(id=>!id.endsWith('__chosen'));
+ if(!key.size){$('analysisStatus').textContent='No official correct answers detected. Review the answer-key PDF extraction and enter correct options in the review area.';return}
+ if(ids.length>10000){$('analysisStatus').textContent='Question count cannot exceed 10,000.';return}
  const rows=[];let c=0,w=0,u=0,score=0;
- for(let q=1;q<=total;q++){const k=key.get(String(q));if(!k)continue;const a=response.get(String(q))||'';let result,marks;
+ for(const q of ids){const k=key.get(q);if(!k)continue;const a=response.get(q)||'';let result,marks;
   if(!a){result='Unattempted';marks=unattempted;u++}else if(a===k){result='Correct';marks=positive;c++}else{result='Incorrect';marks=-negative;w++}
   score+=marks;rows.push({q,key:k,answer:a,result,marks});
  }
