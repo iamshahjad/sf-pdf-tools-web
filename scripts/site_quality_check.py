@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import subprocess
+import json
 import sys
 import tempfile
 
@@ -100,6 +101,12 @@ for page in pages:
 
     for index, (script_type, source) in enumerate(parser.scripts, start=1):
         if not source.strip():
+            continue
+        if script_type == "application/ld+json":
+            try:
+                json.loads(source)
+            except json.JSONDecodeError as exc:
+                errors.append(f"{page.relative_to(ROOT)} inline JSON-LD #{index}: invalid JSON: {exc}")
             continue
         checked_scripts += 1
         suffix = ".mjs" if script_type == "module" else ".js"
