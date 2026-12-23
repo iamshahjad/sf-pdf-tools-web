@@ -6,11 +6,11 @@ A static, browser-based collection of PDF and image utilities.
 
 - PDF merge, split, rotate, reorder, delete pages, compress, watermark, page numbering, headers/footers and metadata.
 - PDF reader/viewer, basic annotation editor, form utilities, visual comparison, Bates numbering and booklet layout.
-- Image resizing and image-to-PDF conversion.
+- Image resizing, batch image compression/resizing (ZIP export), passport photo sheets and image-to-PDF conversion.\n- Exam response-sheet analyzer with answer-key comparison, configurable marking and CSV/print scorecards (manual review required).
 - Document scanner, OCR, QR and barcode reading.
 - PDF-to-image and PDF-to-text conversion, plus security and repair utilities.
 
-The website is a separate project from the SF Editor Android app. This repository does not contain or modify the Android app. The Exam Response Sheet Analyzer is not currently included as a website tool.
+The website is a separate project from the SF Editor Android app. This repository does not contain or modify the Android app. The website includes an experimental Exam Response Sheet Analyzer. It supports manual answer lists and selectable-text PDF extraction; it does not guarantee automatic parsing of scanned or portal-specific response sheets.
 
 ## Run locally
 
@@ -22,7 +22,7 @@ Some tools load libraries from third-party CDNs. An internet connection is there
 
 ## Publish with GitHub Pages
 
-GitHub Pages is not enabled for this repository yet. To publish it:
+GitHub Pages is deployed from the `main` branch using GitHub Actions. To verify or manage publishing:
 
 1. Open the repository on GitHub.
 2. Go to **Settings → Pages**.
