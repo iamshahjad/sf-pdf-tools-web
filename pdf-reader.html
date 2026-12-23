@@ -17,12 +17,26 @@
 #search,#clear{flex:1 1 calc(50% - 8px)}
 .viewer{min-height:48vh}
 }.bookmark{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #edf0f5;font-size:13px}@media(max-width:650px){.layout{grid-template-columns:1fr}.side{max-height:150px;display:flex;gap:8px;overflow-x:auto}.thumb{width:90px;flex:none;align-self:flex-start}.viewer{min-height:50vh;padding:5px}}
+.sf-footer{max-width:780px;margin:0 auto;padding:16px 16px 26px;text-align:center;font-size:12.5px;line-height:1.5;color:#77829a}
+.sf-footer strong{color:#1b2540;font-weight:700}
+.sf-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:8px}
+.sf-footer-links a{font-weight:600;color:#6d28d9;text-decoration:none}
+.sf-footer-links a:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
 .site-footer{max-width:1100px;margin:18px auto 28px;padding:16px;text-align:center;color:#68738d;font-size:14px;line-height:1.6}.site-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px}.site-footer a{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}.site-footer p{margin:8px 0}.site-footer a:focus-visible{outline:3px solid #5876d8;outline-offset:3px}@media(max-width:480px){body{padding-left:12px;padding-right:12px}.site-footer nav{gap:4px 12px}}</style></head><body><main class="wrap"><div class="top"><a class="brand" href="index.html"><span class="logo">SF</span>SF PDF Tools</a><h1 class="page-title">PDF Reader &amp; Viewer</h1></div>
 <section class="panel"><label><b>Open PDF</b></label><input id="file" type="file" accept="application/pdf,.pdf"><div class="muted">PDF is opened locally in your browser. Password-protected files may prompt for a password if supported by the viewer engine.</div><div id="info" class="muted"></div></section>
 <section class="panel"><div class="controls"><button id="prev" disabled>← Previous</button><span>Page</span><input id="page" type="number" min="1" value="1" disabled><span id="total">/ 0</span><button id="next" disabled>Next →</button><button id="minus" class="alt" disabled>−</button><span id="zoomLabel">100%</span><button id="plus" class="alt" disabled>+</button><button id="rotate" class="alt" disabled>↻ Rotate</button><button id="full" class="alt">Full screen</button></div></section>
 <section class="panel"><div class="controls"><input id="query" type="text" placeholder="Search text in this PDF…" disabled><button id="search" disabled>Search</button><button id="clear" class="alt" disabled>Clear</button><span id="searchInfo" class="muted"></span></div></section>
 <div class="layout"><aside class="panel side"><b>Page thumbnails</b><div id="thumbs" class="muted">Open a PDF to view pages.</div></aside><section class="panel"><div class="viewer" id="viewer"><div class="muted">Your PDF page will appear here.</div></div><div class="controls" style="margin-top:10px"><button id="addBookmark" class="alt" disabled>☆ Bookmark this page</button><button id="download" class="alt" disabled>Download original</button><button id="print" class="alt" disabled>Print</button></div><div id="status" class="status" role="status"></div><div><b>Bookmarks</b><div id="bookmarks" class="muted">No bookmarks yet.</div></div></section></div>
-</main><footer class="site-footer" aria-label="Website navigation"><nav aria-label="Footer"><a href="index.html">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms</a></nav><p>© 2026 SF PDF Tools</p></footer>
+</main><footer class="sf-footer">
+    <div class="sf-footer-links">
+      <a href="./index.html">Home</a>
+      <a href="./about.html">About</a>
+      <a href="./privacy-policy.html">Privacy Policy</a>
+      <a href="./terms.html">Terms &amp; Conditions</a>
+      <a href="./contact.html">Contact</a>
+    </div>
+    <div>© 2026 <strong>SF PDF Tools</strong>. All rights reserved. · Fast &amp; private browser tools.</div>
+  </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const $=id=>document.getElementById(id);let pdf=null,fileBlob=null,fileName='',pageNum=1,scale=1,rotation=0,bookmarks=[],renderTask=null,renderToken=0,searchMatches=[],searchToken=0;
