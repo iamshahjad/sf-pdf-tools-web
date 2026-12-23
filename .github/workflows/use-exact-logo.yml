@@ -1,0 +1,81 @@
+name: Apply Exact PNG Logo to All Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-logo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check ExamPhoto_512x512.png exists
+        run: |
+          if [ ! -f "ExamPhoto_512x512.png" ]; then
+            echo "Error: ExamPhoto_512x512.png root folder mein nahi mila! Pehle Add file -> Upload files se upload karein."
+            exit 1
+          fi
+
+      - name: Switch all pages and app-theme.js to ExamPhoto_512x512.png
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+
+          img = "./ExamPhoto_512x512.png"
+          updated = []
+
+          def fix_link(m):
+              tag = m.group(0)
+              if "favicon.svg" not in tag.lower():
+                  return tag
+              if re.search(r'rel=["\']apple-touch-icon["\']', tag, re.I):
+                  return f'<link rel="apple-touch-icon" href="{img}" />'
+              if re.search(r'rel=["\'](?:shortcut\s+)?icon["\']', tag, re.I):
+                  return f'<link rel="icon" type="image/png" href="{img}" />'
+              return tag
+
+          for path in sorted(pathlib.Path(".").glob("*.html")):
+              text = path.read_text(encoding="utf-8")
+              orig = text
+
+              text = re.sub(r'<link\b[^>]*>', fix_link, text, flags=re.I)
+              text = re.sub(r'src=["\']\.?/?favicon\.svg["\']', f'src="{img}"', text, flags=re.I)
+              text = re.sub(
+                  r'<span\s+class=["\']sf-logo["\'][^>]*>\s*SF\s*</span>',
+                  f'<img src="{img}" alt="SF PDF Tools logo" width="34" height="34" style="border-radius:9px;display:block;background:#fff;flex-shrink:0;" />',
+                  text,
+                  flags=re.I
+              )
+
+              if text != orig:
+                  path.write_text(text, encoding="utf-8")
+                  updated.append(path.name)
+
+          theme_js = pathlib.Path("app-theme.js")
+          if theme_js.exists():
+              t_text = theme_js.read_text(encoding="utf-8")
+              t_orig = t_text
+              t_text = re.sub(r'url\(["\']\.?/?favicon\.svg["\']\)', f'url("{img}")', t_text, flags=re.I)
+              t_text = t_text.replace("background: transparent url(", "background: #ffffff url(")
+              if t_text != t_orig:
+                  theme_js.write_text(t_text, encoding="utf-8")
+                  updated.append("app-theme.js")
+
+          print("Updated:", ", ".join(updated) if updated else "None (already updated)")
+          PY
+
+      - name: Commit & push changes
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git commit -m "chore: use exact ExamPhoto_512x512.png logo across all pages"
+          git push
