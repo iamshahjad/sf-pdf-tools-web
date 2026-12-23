@@ -485,6 +485,48 @@
         body.sf-inner-ui .warn {
           overflow-wrap: anywhere !important;
         }
+        /* Make category-card actions look and behave like consistent app buttons. */
+        body.sf-inner-ui .card > a[href],
+        body.sf-inner-ui article.card > a[href],
+        body.sf-inner-ui .tool-card > a[href] {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 7px !important;
+          width: 100% !important;
+          min-height: 44px !important;
+          margin-top: 12px !important;
+          padding: 11px 14px !important;
+          border: 1px solid transparent !important;
+          border-radius: 12px !important;
+          background: linear-gradient(100deg, var(--sf-violet), var(--sf-violet-2)) !important;
+          color: #fff !important;
+          font-size: 13px !important;
+          font-weight: 750 !important;
+          line-height: 1.25 !important;
+          text-align: center !important;
+          text-decoration: none !important;
+          box-shadow: 0 5px 13px rgba(124, 58, 237, .16) !important;
+          transition: transform .15s ease, box-shadow .15s ease, filter .15s ease !important;
+        }
+        body.sf-inner-ui .card > a[href]:hover,
+        body.sf-inner-ui article.card > a[href]:hover,
+        body.sf-inner-ui .tool-card > a[href]:hover {
+          color: #fff !important;
+          filter: brightness(1.05) !important;
+          transform: translateY(-1px) !important;
+          box-shadow: 0 8px 17px rgba(124, 58, 237, .22) !important;
+        }
+        body.sf-inner-ui .card > a[href]:focus-visible,
+        body.sf-inner-ui article.card > a[href]:focus-visible,
+        body.sf-inner-ui .tool-card > a[href]:focus-visible {
+          outline: 3px solid rgba(124, 58, 237, .35) !important;
+          outline-offset: 3px !important;
+        }
+        [data-theme="dark"] body.sf-inner-ui .card > a[href],
+        [data-theme="dark"] body.sf-inner-ui article.card > a[href] {
+          color: #fff !important;
+        }
         body.sf-inner-ui .site-footer {
           width: min(100% - 28px, 900px) !important;
           margin: 20px auto 28px !important;
