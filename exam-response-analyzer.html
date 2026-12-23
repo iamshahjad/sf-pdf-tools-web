@@ -241,8 +241,16 @@ $('process').onclick=async()=>{
   const combined=key.text+'\n'+res.text,details=candidateDetails(combined);
   Object.entries(details).forEach(([id,value])=>{if(value&&!$(id).value)$(id).value=value});
   const paired=parseCbtPairs(combined);
-  if(paired.key.size&&!parseAnswers(key.text,'key').size)$('keyText').value=Array.from(paired.key,([id,a])=>id+' '+a).join('\n');
-  if(paired.response.size&&!parseAnswers(res.text,'response').size)$('responseText').value=Array.from(paired.response,([id,a])=>id+' '+(a||'—')).join('\n');
+  // A PDF can contain both the official key and the candidate's selected answers.
+  // Merge the paired extraction with the individual parsers instead of using it
+  // only when an entire parser returns zero rows. This recovers isolated rows
+  // missed by text-order quirks in CBT PDFs while retaining separately uploaded
+  // key/response documents.
+  const keyDetected=parseAnswers(key.text,'key'),responseDetected=parseAnswers(res.text,'response');
+  for(const [id,answer] of paired.key)if(!keyDetected.has(id))keyDetected.set(id,answer);
+  for(const [id,answer] of paired.response)if(!responseDetected.has(id))responseDetected.set(id,answer);
+  if(keyDetected.size)$('keyText').value=Array.from(keyDetected,([id,a])=>id+' '+a).join('\n');
+  if(responseDetected.size||paired.response.size)$('responseText').value=Array.from(responseDetected,([id,a])=>id+' '+(a||'—')).join('\n');
   $('reviewDetails').hidden=false;$('reviewDetails').open=true;
   const keyCount=parseAnswers($('keyText').value,'key').size,responseCount=parseAnswers($('responseText').value,'response').size;
   const combinedResponse=paired.response.size>0;
