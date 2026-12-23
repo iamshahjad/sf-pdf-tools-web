@@ -13,10 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Switch all pages and app-theme.js to original PNG logo
+      - name: Switch all pages, JS, CSS & favicon.svg to exact PNG logo
         run: |
           python3 - <<'PY'
-          import pathlib, re
+          import base64, pathlib, re
           from urllib.parse import quote
 
           root = pathlib.Path(".")
@@ -25,9 +25,9 @@ jobs:
 
           if not target:
               found = ", ".join(p.name for p in pngs) or "koi .png file nahi mili"
-              raise SystemExit(f"Error: ExamPhoto_512x512.png root folder mein nahi mili! Root mein mili PNG files: {found}")
+              raise SystemExit(f"Error: ExamPhoto_512x512.png root folder mein nahi mili! Root PNG files: {found}")
 
-          img = f"./{quote(target.name)}?v=2"
+          img = f"./{quote(target.name)}?v=3"
           updated = []
 
           def fix_link(m):
@@ -43,30 +43,52 @@ jobs:
           for path in sorted(root.glob("*.html")):
               text = path.read_text(encoding="utf-8")
               orig = text
+
               text = re.sub(r'<link\b[^>]*>', fix_link, text, flags=re.I)
-              text = re.sub(r'src=["\']\.?/?favicon\.svg(?:\?[^"\']*)?["\']', f'src="{img}"', text, flags=re.I)
+              text = re.sub(r'src=["\'][^"\']*favicon\.svg(?:\?[^"\']*)?["\']', f'src="{img}"', text, flags=re.I)
+              text = re.sub(r'url\((["\']?)[^"\')]*favicon\.svg(?:\?[^"\']*)?\1\)', f'url("{img}")', text, flags=re.I)
               text = re.sub(
                   r'<span\s+class=["\']sf-logo["\'][^>]*>\s*SF\s*</span>',
-                  f'<img src="{img}" alt="SF PDF Tools logo" width="34" height="34" style="border-radius:9px;display:block;background:#fff;flex-shrink:0;" />',
+                  f'<img src="{img}" alt="SF PDF Tools logo" width="34" height="34" style="border-radius:9px;display:block;object-fit:contain;background:#fff;flex-shrink:0;" />',
                   text,
                   flags=re.I
               )
+              text = re.sub(r'src=["\'](\.?/?app-theme\.js)(?:\?[^"\']*)?["\']', r'src="\1?v=3"', text, flags=re.I)
+              text = re.sub(r'href=["\'](\.?/?style\.css)(?:\?[^"\']*)?["\']', r'href="\1?v=3"', text, flags=re.I)
+
               if text != orig:
                   path.write_text(text, encoding="utf-8")
                   updated.append(path.name)
 
-          theme_js = root / "app-theme.js"
-          if theme_js.exists():
-              t_text = theme_js.read_text(encoding="utf-8")
-              t_orig = t_text
-              t_text = re.sub(r'url\(["\']?\.?/?favicon\.svg(?:\?[^"\']*)?["\']?\)', f'url("{img}")', t_text, flags=re.I)
-              t_text = t_text.replace("background: transparent url(", "background: #ffffff url(")
-              if t_text != t_orig:
-                  theme_js.write_text(t_text, encoding="utf-8")
-                  updated.append("app-theme.js")
+          for asset_name in ("app-theme.js", "style.css"):
+              asset = root / asset_name
+              if not asset.exists():
+                  continue
+              a_text = asset.read_text(encoding="utf-8")
+              a_orig = a_text
+              a_text = re.sub(r'url\((["\']?)[^"\')]*favicon\.svg(?:\?[^"\']*)?\1\)', f'url("{img}")', a_text, flags=re.I)
+              a_text = a_text.replace("background: transparent url(", "background: #ffffff url(")
+              a_text = re.sub(r'(["\'])\.?/?favicon\.svg(?:\?[^"\']*)?\1', rf'\1{img}\1', a_text, flags=re.I)
+              if a_text != a_orig:
+                  asset.write_text(a_text, encoding="utf-8")
+                  updated.append(asset_name)
 
-          print("Logo used:", img)
-          print("Updated:", ", ".join(updated) if updated else "None (already updated)")
+          fav = root / "favicon.svg"
+          b64 = base64.b64encode(target.read_bytes()).decode("ascii")
+          svg_wrapper = (
+              '<svg xmlns="http://www.w3.org/2000/svg" '
+              'xmlns:xlink="http://www.w3.org/1999/xlink" '
+              'viewBox="0 0 512 512" width="512" height="512">\n'
+              f'  <image width="512" height="512" href="data:image/png;base64,{b64}" '
+              f'xlink:href="data:image/png;base64,{b64}" />\n'
+              '</svg>\n'
+          )
+          if (not fav.exists()) or fav.read_text(encoding="utf-8", errors="ignore") != svg_wrapper:
+              fav.write_text(svg_wrapper, encoding="utf-8")
+              updated.append("favicon.svg")
+
+          print("Logo PNG used:", img)
+          print("Updated files:", ", ".join(updated) if updated else "None (already up to date)")
           PY
 
       - name: Commit & push changes
@@ -77,6 +99,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -u
-          git commit -m "chore: switch all pages to original ExamPhoto_512x512.png logo"
+          git add -A
+          git commit -m "chore: replace blue E favicon with ExamPhoto_512x512.png across all pages"
           git push
