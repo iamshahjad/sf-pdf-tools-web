@@ -1,0 +1,56 @@
+name: Apply App Theme to All Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-theme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check app-theme.js exists
+        run: |
+          if [ ! -f "app-theme.js" ]; then
+            echo "Error: app-theme.js root folder mein nahi mila!"
+            exit 1
+          fi
+
+      - name: Inject app-theme.js into inner HTML pages
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+
+          skip = {"index.html", "404.html"}
+          tag = '  <script src="./app-theme.js"></script>\n'
+          updated = []
+
+          for path in sorted(pathlib.Path(".").glob("*.html")):
+              if path.name in skip:
+                  continue
+              text = path.read_text(encoding="utf-8")
+              if "app-theme.js" in text:
+                  continue
+              if re.search(r"</body\s*>", text, re.IGNORECASE):
+                  new_text = re.sub(r"</body\s*>", tag + "</body>", text, count=1, flags=re.IGNORECASE)
+                  path.write_text(new_text, encoding="utf-8")
+                  updated.append(path.name)
+
+          print("Updated files:", ", ".join(updated) if updated else "None (already updated)")
+          PY
+
+      - name: Commit & push changes
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *.html
+          git commit -m "chore: apply lavender app theme and compact tabs to inner tool pages"
+          git push
