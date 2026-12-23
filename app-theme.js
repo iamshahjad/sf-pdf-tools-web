@@ -116,11 +116,13 @@
   const enhance = () => {
     applySavedTheme();
 
+    // Old blue "SF" badge ko official vector logo (favicon.svg) se replace karein
     document.querySelectorAll("div, span, a").forEach((el) => {
       if (el.children.length === 0 && (el.textContent || "").trim() === "SF") {
         const r = el.getBoundingClientRect();
         if (r.width >= 24 && r.width <= 68 && r.height >= 24 && r.height <= 68) {
           el.classList.add("sf-up-logo");
+          el.setAttribute("aria-label", "SF PDF Tools");
         }
       }
     });
@@ -176,7 +178,9 @@
           background: var(--sf-bg) !important;
           color: var(--sf-ink) !important;
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif !important;
-          padding-bottom: 70px !important;
+        }
+        body.sf-has-fab {
+          padding-bottom: 72px !important;
         }
         [data-theme="dark"] header {
           background: rgba(20, 16, 36, 0.96) !important;
@@ -184,7 +188,8 @@
         }
         h1, h2, h3, label, strong { color: var(--sf-ink) !important; }
         p, small, .muted, .subtitle, .hint { color: var(--sf-muted) !important; }
-        a { color: var(--sf-violet-deep) !important; }
+        a { color: var(--sf-violet-deep) !important; text-decoration: none; }
+        a:hover { color: #5b21b6 !important; }
         .card, .panel, .tool-card, .tool-panel, .viewer-box, .controls-card, .section-card {
           background: var(--sf-surface) !important;
           border-color: var(--sf-line) !important;
@@ -223,26 +228,16 @@
           color: #fff !important;
         }
         .sf-up-logo {
-          position: relative !important;
-          background: #fff !important;
-          color: #4f46e5 !important;
-          border: 1.5px solid #c4b5fd !important;
-          border-radius: 12px !important;
-          font-weight: 900 !important;
-          box-shadow: 0 3px 10px rgba(124, 58, 237, 0.16) !important;
-        }
-        .sf-up-logo::after {
-          content: "PDF";
-          position: absolute;
-          bottom: 2px;
-          right: 2px;
-          font-size: 6px;
-          font-weight: 800;
-          line-height: 1;
-          padding: 1px 2.5px;
-          border-radius: 3px;
-          background: #dc2626;
-          color: #fff;
+          background: transparent url("./favicon.svg") center/contain no-repeat !important;
+          color: transparent !important;
+          font-size: 0 !important;
+          border: 0 !important;
+          box-shadow: none !important;
+          border-radius: 10px !important;
+          width: 40px !important;
+          height: 40px !important;
+          min-width: 40px !important;
+          flex-shrink: 0 !important;
         }
         input[type="text"], input[type="number"], input[type="search"],
         input[type="password"], input[type="email"], input[type="url"],
@@ -323,6 +318,7 @@
       fab.href = "./index.html";
       fab.textContent = "← Home";
       document.body.appendChild(fab);
+      document.body.classList.add("sf-has-fab");
     }
   };
 
