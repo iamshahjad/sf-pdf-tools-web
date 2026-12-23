@@ -166,7 +166,7 @@ function parseAnswers(src,kind='key'){
   const im=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);if(!im)continue;
   const id=im[1];
   const correct=block.match(/(?:Correct\s*(?:Option(?:\(s\))?|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8])\b/i);
-  const chosen=block.match(/(?:Chosen\s*Option|Selected\s*Option|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
+  const chosen=block.match(/(?:Chosen\s*Option|Selected\s*(?:Option|Answer)|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
   if(kind==='key'&&correct)add(id,correct[1]);
   if(kind==='response'&&chosen)add(id,chosen[1]);
  }
@@ -209,7 +209,7 @@ function parseCbtPairs(src){
  for(let i=0;i<starts.length;i++){
   const block=text.slice(starts[i],starts[i+1]??text.length);
   const im=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);if(!im)continue;
-  const id=im[1],cm=block.match(/(?:Correct\s*(?:Option(?:\(s\))?|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8])\b/i),rm=block.match(/(?:Chosen\s*Option|Selected\s*Option|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
+  const id=im[1],cm=block.match(/(?:Correct\s*(?:Option(?:\(s\))?|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8])\b/i),rm=block.match(/(?:Chosen\s*Option|Selected\s*(?:Option|Answer)|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
   if(cm)out.key.set(id,cm[1].toUpperCase());if(rm)out.response.set(id,/^(NA|NOT)/i.test(rm[1])?'':rm[1].toUpperCase());
  }
  return out;
