@@ -527,6 +527,25 @@
         [data-theme="dark"] body.sf-inner-ui article.card > a[href] {
           color: #fff !important;
         }
+        body.sf-inner-ui .sf-shared-footer {
+          width: min(100% - 28px, 900px) !important;
+          margin: 28px auto 24px !important;
+          padding: 20px 0 14px !important;
+          border-top: 1px solid var(--sf-line) !important;
+          color: var(--sf-muted) !important;
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 12px !important;
+          font-size: 13px !important;
+        }
+        body.sf-inner-ui .sf-shared-footer-brand { display:flex; align-items:center; gap:10px; color:var(--sf-ink); }
+        body.sf-inner-ui .sf-shared-footer-brand img { width:30px; height:30px; object-fit:contain; border-radius:7px; }
+        body.sf-inner-ui .sf-shared-footer-brand strong { font-size:15px; font-weight:800; }
+        body.sf-inner-ui .sf-shared-footer-note,
+        body.sf-inner-ui .sf-shared-footer-copy { margin:0 !important; color:var(--sf-muted) !important; font-size:12px !important; }
+        body.sf-inner-ui .sf-shared-footer nav { display:flex; flex-wrap:wrap; gap:4px 16px; }
+        body.sf-inner-ui .sf-shared-footer a { color:var(--sf-violet-deep) !important; text-decoration:none !important; font-weight:650; }
+        body.sf-inner-ui .sf-shared-footer a:hover { text-decoration:underline !important; }
         body.sf-inner-ui .site-footer {
           width: min(100% - 28px, 900px) !important;
           margin: 20px auto 28px !important;
@@ -560,6 +579,31 @@
     }
 
     buildCompactTabs();
+
+    // Restore a consistent footer on inner pages where page-specific markup is missing.
+    if (pageName !== "index.html" && !document.querySelector("body > footer, main + footer, .site-footer, .sf-footer, .footer")) {
+      const footer = document.createElement("footer");
+      footer.className = "site-footer sf-shared-footer";
+      footer.setAttribute("aria-label", "SF PDF Tools footer");
+      footer.innerHTML = `
+        <div class="sf-shared-footer-brand">
+          <img src="${LOGO_URL}" alt="" width="30" height="30" loading="lazy">
+          <strong>SF PDF Tools</strong>
+        </div>
+        <p class="sf-shared-footer-note">Privacy-focused PDF and image tools. Files are processed in your browser wherever supported; review each tool's privacy note before use.</p>
+        <nav aria-label="Footer links">
+          <a href="./index.html">Home</a>
+          <a href="./about.html">About Us</a>
+          <a href="./contact.html">Contact</a>
+          <a href="./privacy-policy.html">Privacy Policy</a>
+          <a href="./terms.html">Terms &amp; Conditions</a>
+        </nav>
+        <p class="sf-shared-footer-copy">© <span data-sf-footer-year></span> SF PDF Tools. All rights reserved.</p>
+      `;
+      const year = footer.querySelector("[data-sf-footer-year]");
+      if (year) year.textContent = String(new Date().getFullYear());
+      document.body.appendChild(footer);
+    }
 
     const hasHomeLink = Array.from(document.querySelectorAll("a[href]")).some((a) => {
       const h = a.getAttribute("href") || "";
