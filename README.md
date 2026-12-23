@@ -2,20 +2,51 @@
 
 A static, browser-based collection of PDF and image utilities.
 
-## Website scope
-- PDF operations such as merge, split, rotate, reorder, compress, watermark, page numbering and metadata editing.
-- Image utilities, document scanning, OCR and QR/barcode reading.
-- PDF viewing, editing, conversion and selected advanced utilities.
+## Included tools
 
-## Important limitations
-- This repository contains the **website only**. It does not contain or modify the separate SF Editor Android app.
-- The Exam Response Sheet Analyzer is not included in this website's current homepage tool list.
-- Many tools use third-party JavaScript libraries loaded from CDNs, so an internet connection is required to load those libraries.
-- File processing is intended to happen in the browser for the listed tools, but this must not be treated as a guarantee for every browser, file, or third-party resource.
-- Tool cards marked for testing need real-device/browser testing with sample PDFs and images before production use.
+- PDF merge, split, rotate, reorder, delete pages, compress, watermark, page numbering, headers/footers and metadata.
+- PDF reader/viewer, basic annotation editor, form utilities, visual comparison, Bates numbering and booklet layout.
+- Image resizing and image-to-PDF conversion.
+- Document scanner, OCR, QR and barcode reading.
+- PDF-to-image and PDF-to-text conversion, plus security and repair utilities.
 
-## Local preview
-Open `index.html` in a modern browser. Camera features generally require HTTPS or localhost.
+The website is a separate project from the SF Editor Android app. This repository does not contain or modify the Android app. The Exam Response Sheet Analyzer is not currently included as a website tool.
 
-## Feedback
-Report website-specific issues through the repository's GitHub Issues page. Do not upload confidential documents or personal data to issue reports.
+## Run locally
+
+1. Download or clone this repository.
+2. Open `index.html` in a modern desktop or mobile browser.
+3. For camera/scanner features, use HTTPS or localhost; browsers commonly block camera access on ordinary local files.
+
+Some tools load libraries from third-party CDNs. An internet connection is therefore required for those tools to initialize. Supported file processing is intended to happen in the browser, but behavior depends on the specific tool, browser, device and input file.
+
+## Publish with GitHub Pages
+
+GitHub Pages is not enabled for this repository yet. To publish it:
+
+1. Open the repository on GitHub.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select branch **main** and folder **/(root)**, then save.
+5. Wait for GitHub Pages to publish. GitHub will display the actual site URL in the Pages settings.
+
+The root-level `index.html` is the homepage. Do not add a canonical URL or sitemap URL until the final published domain is known. The scanner camera feature requires the published HTTPS site.
+
+## Quality checks
+
+A GitHub Actions workflow runs on pushes and pull requests to `main`. It checks local file targets, in-page and cross-page HTML anchors, and inline JavaScript syntax.
+
+These are static checks, not end-to-end tests. Before public launch, test the tools in current Android Chrome and desktop browsers with representative PDFs and images. In particular, test camera permissions, Hindi and English OCR, QR/barcode recognition, large files, password-protected files, output downloads and malformed inputs. Keep an untouched backup of important originals.
+
+## Known limitations
+
+- CDN-backed libraries require an internet connection on first load and whenever the browser cache is unavailable.
+- PDF compression uses image-based reconstruction; selectable text, links, forms and accessibility structure may not be preserved.
+- The PDF editor provides basic annotations; it is not a full existing-text PDF editor.
+- OCR and scanning quality varies with image clarity, lighting, language data and device performance.
+- Password-protected, damaged, unusually large or complex PDFs may fail or be unsupported.
+- The website has not yet had a complete real-device end-to-end test pass. Tool cards marked for testing should be treated accordingly.
+
+## Privacy and support
+
+Read [Privacy Policy](privacy-policy.html) and [Terms of Use](terms.html) before relying on the service. Do not upload confidential documents, passwords, personal data or sensitive files in public GitHub issues. For website-specific bugs, report only a minimal reproduction without private files.
