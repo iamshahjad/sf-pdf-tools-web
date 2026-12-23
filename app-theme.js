@@ -1,5 +1,36 @@
 (() => {
-  if (document.body && document.body.dataset.sfNative === "true") return;
+  const LOGO_URL = "./ExamPhoto_512x512.png?v=3";
+
+  const swapLogos = () => {
+    document.querySelectorAll('link[rel*="icon" i], link[rel="apple-touch-icon" i]').forEach((link) => {
+      const href = link.getAttribute("href") || "";
+      if (/favicon\.svg/i.test(href)) {
+        link.setAttribute("href", LOGO_URL);
+        const rel = link.getAttribute("rel") || "";
+        if (!/apple-touch-icon/i.test(rel)) {
+          link.setAttribute("type", "image/png");
+        }
+      }
+    });
+
+    document.querySelectorAll("img[src]").forEach((img) => {
+      const src = img.getAttribute("src") || "";
+      if (/favicon\.svg/i.test(src)) {
+        img.setAttribute("src", LOGO_URL);
+        img.style.objectFit = "contain";
+        img.style.background = "#ffffff";
+      }
+    });
+  };
+
+  swapLogos();
+
+  if (document.body && document.body.dataset.sfNative === "true") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", swapLogos);
+    }
+    return;
+  }
 
   const pageName = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
   const HUB_PAGES = new Set([
@@ -114,9 +145,12 @@
   };
 
   const enhance = () => {
+    swapLogos();
+    if (document.body && document.body.dataset.sfNative === "true") return;
+
     applySavedTheme();
 
-    // Old blue "SF" badge ko official vector logo (favicon.svg) se replace karein
+    // Old blue "SF" badge ko official PNG logo (ExamPhoto_512x512.png) se replace karein
     document.querySelectorAll("div, span, a").forEach((el) => {
       if (el.children.length === 0 && (el.textContent || "").trim() === "SF") {
         const r = el.getBoundingClientRect();
@@ -228,15 +262,18 @@
           color: #fff !important;
         }
         .sf-up-logo {
-          background: transparent url("./favicon.svg") center/contain no-repeat !important;
+          background: #ffffff url("${LOGO_URL}") center/contain no-repeat !important;
           color: transparent !important;
           font-size: 0 !important;
+          text-indent: -9999px !important;
           border: 0 !important;
           box-shadow: none !important;
           border-radius: 10px !important;
           width: 40px !important;
           height: 40px !important;
           min-width: 40px !important;
+          display: inline-block !important;
+          overflow: hidden !important;
           flex-shrink: 0 !important;
         }
         input[type="text"], input[type="number"], input[type="search"],
