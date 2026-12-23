@@ -6,6 +6,7 @@
   <title>SF PDF Tools — All-in-One PDF Toolkit</title>
   <meta name="description" content="SF PDF Tools: local browser-based PDF editor, merger, compressor, scanner, OCR, QR reader, and exam image toolkit." />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
   <style>
     :root {
       --bg: #f8f6fe;
@@ -56,10 +57,8 @@
     }
 
     body { padding-bottom: 84px; }
-
     a { color: inherit; text-decoration: none; }
 
-    /* Header */
     .sf-header {
       position: sticky;
       top: 0;
@@ -72,7 +71,7 @@
     .sf-header-inner {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 11px 16px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -91,41 +90,15 @@
 
     .sf-brand span.thin { font-weight: 600; }
 
-    .sf-logo-box {
-      position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      border: 1.5px solid #c4b5fd;
-      background: #ffffff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 14px;
-      color: #4f46e5;
-      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.14);
+    .sf-logo-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: block;
       flex-shrink: 0;
     }
 
-    .sf-logo-box::after {
-      content: "PDF";
-      position: absolute;
-      bottom: 2px;
-      right: 2px;
-      font-size: 6px;
-      font-weight: 800;
-      background: #dc2626;
-      color: #fff;
-      padding: 1px 2.5px;
-      border-radius: 3px;
-      line-height: 1;
-    }
-
-    .sf-icon-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .sf-icon-actions { display: flex; align-items: center; gap: 6px; }
 
     .sf-icon-btn {
       width: 38px;
@@ -142,14 +115,12 @@
     .sf-icon-btn:hover { background: var(--violet-soft); color: var(--violet-deep); }
     .sf-icon-btn svg { width: 21px; height: 21px; }
 
-    /* Container */
     .sf-wrap {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 14px 14px 20px;
+      padding: 14px 14px 16px;
     }
 
-    /* Search Pill */
     .sf-search-box {
       display: flex;
       align-items: center;
@@ -166,12 +137,7 @@
       box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
     }
 
-    .sf-search-box svg {
-      width: 19px;
-      height: 19px;
-      color: var(--violet);
-      flex-shrink: 0;
-    }
+    .sf-search-box svg { width: 19px; height: 19px; color: var(--violet); flex-shrink: 0; }
 
     .sf-search {
       flex: 1;
@@ -196,7 +162,6 @@
       flex-shrink: 0;
     }
 
-    /* Hero Card */
     .sf-hero {
       margin-top: 15px;
       padding: 16px;
@@ -242,11 +207,7 @@
       display: inline-block;
     }
 
-    .sf-dots {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .sf-dots { display: flex; align-items: center; gap: 5px; }
 
     .sf-dot {
       width: 6px;
@@ -278,10 +239,7 @@
       color: var(--ink);
     }
 
-    .sf-hero h1 .accent {
-      display: block;
-      color: var(--violet);
-    }
+    .sf-hero h1 .accent { display: block; color: var(--violet); }
 
     .sf-hero-desc {
       margin: 0 0 11px;
@@ -300,27 +258,12 @@
       opacity: 0.85;
     }
 
-    .sf-hero-feats span {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
+    .sf-hero-feats span { display: inline-flex; align-items: center; gap: 4px; }
     .sf-hero-feats svg { width: 13px; height: 13px; color: var(--violet); }
 
-    .sf-hero-art {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+    .sf-hero-art { display: flex; justify-content: center; align-items: center; }
+    .sf-hero-art svg { width: 100%; max-width: 195px; height: auto; }
 
-    .sf-hero-art svg {
-      width: 100%;
-      max-width: 195px;
-      height: auto;
-    }
-
-    /* Hero CTAs */
     .sf-scan-cta {
       display: flex;
       align-items: center;
@@ -335,7 +278,7 @@
       font-weight: 700;
       gap: 9px;
       box-shadow: 0 10px 22px rgba(124, 58, 237, 0.28);
-      transition: transform 0.14s ease, filter 0.14s ease;
+      transition: transform 0.14s ease;
     }
 
     .sf-scan-cta:active { transform: scale(0.985); }
@@ -366,7 +309,6 @@
 
     .sf-quick-btn svg { width: 18px; height: 18px; color: var(--violet); }
 
-    /* Filters */
     .sf-filters {
       display: flex;
       gap: 7px;
@@ -396,7 +338,6 @@
       color: var(--violet-deep);
     }
 
-    /* Sections */
     .sf-section { margin-top: 20px; }
 
     .sf-section-head {
@@ -423,7 +364,6 @@
       padding: 4px 2px;
     }
 
-    /* 3-Column App Grid (Mobile & Desktop) */
     .sf-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -451,7 +391,6 @@
       border: 1px solid var(--line);
       box-shadow: var(--shadow-sm);
       color: var(--ink);
-      text-decoration: none;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
@@ -510,7 +449,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Featured Exam Banner */
     .sf-exam-banner {
       display: flex;
       align-items: center;
@@ -520,7 +458,6 @@
       background: linear-gradient(135deg, #f3ecff 0%, #ede6ff 100%);
       border: 1.5px solid #dfd3fb;
       box-shadow: var(--shadow-sm);
-      margin-bottom: 10px;
     }
 
     [data-theme="dark"] .sf-exam-banner {
@@ -541,34 +478,39 @@
     }
 
     .sf-exam-icon svg { width: 24px; height: 24px; }
-
     .sf-exam-copy { flex: 1; min-width: 0; }
     .sf-exam-copy h3 { margin: 0 0 3px; font-size: 15px; font-weight: 700; color: var(--ink); }
     .sf-exam-copy p { margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
     .sf-exam-arrow { color: var(--violet); flex-shrink: 0; }
 
-    .sf-two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .sf-mini-card {
+    /* Official Android App Companion Banner */
+    .sf-app-card {
+      margin-top: 18px;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 14px;
-      border-radius: 18px;
+      align-items: center;
+      gap: 13px;
+      padding: 14px 15px;
+      border-radius: 20px;
       background: var(--surface);
-      border: 1px solid var(--line);
+      border: 1.5px solid var(--line);
       box-shadow: var(--shadow-sm);
     }
 
-    .sf-mini-card .sf-icon-box { width: 40px; height: 40px; margin-bottom: 2px; border-radius: 12px; }
-    .sf-mini-card h3 { margin: 0; font-size: 13.5px; font-weight: 700; }
-    .sf-mini-card p { margin: 0; font-size: 11.5px; color: var(--muted); }
+    .sf-app-card img { width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0; }
+    .sf-app-copy { flex: 1; min-width: 0; }
+    .sf-app-copy h3 { margin: 0 0 3px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .sf-app-copy p { margin: 0; font-size: 12px; line-height: 1.38; color: var(--muted); }
+    .sf-app-pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--violet-soft);
+      color: var(--violet-deep);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-    /* Empty state */
     .sf-empty {
       display: none;
       text-align: center;
@@ -581,23 +523,23 @@
       margin-top: 16px;
     }
 
-    /* Footer */
     .sf-footer {
       max-width: 1040px;
-      margin: 26px auto 10px;
+      margin: 22px auto 8px;
       padding: 16px 16px 0;
       border-top: 1px solid var(--line);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
       font-size: 12.5px;
       color: var(--muted);
     }
 
+    .sf-footer-links { display: flex; flex-wrap: wrap; gap: 12px; }
     .sf-footer a { color: var(--violet-deep); font-weight: 600; }
 
-    /* Bottom Navigation */
     .sf-bottom-nav {
       position: fixed;
       left: 0;
@@ -637,11 +579,9 @@
     }
 
     .sf-nav-item svg { width: 20px; height: 20px; }
-
     .sf-nav-item.is-active { color: var(--violet); }
     .sf-nav-item.is-active .sf-nav-pill { background: var(--violet-soft); }
 
-    /* Settings Sheet */
     .sf-sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -685,13 +625,7 @@
       gap: 10px;
     }
 
-    .sf-setting-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
+    .sf-setting-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .sf-setting-left .sf-icon-box { width: 38px; height: 38px; margin: 0; border-radius: 12px; }
     .sf-setting-title { font-size: 14px; font-weight: 700; color: var(--ink); }
     .sf-setting-sub { font-size: 11.5px; color: var(--muted); }
@@ -717,10 +651,7 @@
       cursor: pointer;
     }
 
-    .sf-seg button.is-active {
-      background: var(--violet);
-      color: #ffffff;
-    }
+    .sf-seg button.is-active { background: var(--violet); color: #ffffff; }
 
     .sf-list-card {
       background: var(--surface);
@@ -748,7 +679,7 @@
   <header class="sf-header">
     <div class="sf-header-inner">
       <a class="sf-brand" href="./index.html">
-        <span class="sf-logo-box" aria-hidden="true">SF</span>
+        <img class="sf-logo-img" src="./favicon.svg" alt="SF PDF Tools logo" width="40" height="40" />
         <span>SF <span class="thin">PDF Tools</span></span>
       </a>
       <div class="sf-icon-actions">
@@ -769,7 +700,6 @@
       <span class="sf-count-pill" id="sfCount">22 tools</span>
     </label>
 
-    <!-- Hero Banner -->
     <section class="sf-hero" aria-label="Toolkit Overview">
       <div class="sf-hero-top">
         <span class="sf-hero-badge">
@@ -809,16 +739,12 @@
             </g>
             <rect x="6" y="28" width="54" height="22" rx="11" fill="#ffffff" stroke="#e4d9fd"/>
             <text x="33" y="42.5" text-anchor="middle" fill="#4c1d95" font-size="9" font-weight="700" font-family="Arial">⇄ Merge</text>
-
             <rect x="160" y="20" width="50" height="22" rx="11" fill="#ffffff" stroke="#e4d9fd"/>
             <text x="185" y="34.5" text-anchor="middle" fill="#4c1d95" font-size="9" font-weight="700" font-family="Arial">✂ Split</text>
-
             <rect x="150" y="84" width="66" height="22" rx="11" fill="#ffffff" stroke="#e4d9fd"/>
             <text x="183" y="98.5" text-anchor="middle" fill="#4c1d95" font-size="8.5" font-weight="700" font-family="Arial">↓ Compress</text>
-
             <rect x="8" y="120" width="50" height="22" rx="11" fill="#ffffff" stroke="#e4d9fd"/>
             <text x="33" y="134.5" text-anchor="middle" fill="#4c1d95" font-size="9" font-weight="700" font-family="Arial">✎ Sign</text>
-
             <rect x="152" y="124" width="60" height="22" rx="11" fill="#ffffff" stroke="#e4d9fd"/>
             <text x="182" y="138.5" text-anchor="middle" fill="#4c1d95" font-size="8.5" font-weight="700" font-family="Arial">▤ Forms</text>
           </svg>
@@ -843,7 +769,6 @@
       </div>
     </section>
 
-    <!-- Category Pills -->
     <div class="sf-filters" role="group" aria-label="Filter tool categories">
       <button class="sf-filter-btn is-active" type="button" data-filter="all">All</button>
       <button class="sf-filter-btn" type="button" data-filter="organize">Organize</button>
@@ -852,7 +777,6 @@
       <button class="sf-filter-btn" type="button" data-filter="exam">Scan &amp; Exam</button>
     </div>
 
-    <!-- Section 1: PDF Tools (15 cards) -->
     <section class="sf-section" id="all-tools">
       <div class="sf-section-head">
         <h2>PDF Tools</h2>
@@ -952,7 +876,6 @@
       </div>
     </section>
 
-    <!-- Section 2: Smart Suites & Pro Tools (6 cards) -->
     <section class="sf-section">
       <div class="sf-section-head">
         <h2>Smart Suites &amp; Pro Tools</h2>
@@ -997,7 +920,6 @@
       </div>
     </section>
 
-    <!-- Section 3: Exam & Application Tools (1 featured banner = 22 total tools) -->
     <section class="sf-section">
       <div class="sf-section-head">
         <h2>Exam &amp; Application Tools</h2>
@@ -1015,35 +937,30 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
       </a>
-
-      <div class="sf-two-col" id="sfQuickExam">
-        <a class="sf-mini-card" href="./image-tools.html">
-          <div class="sf-icon-box t-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-4 4"/></svg></div>
-          <h3>Photo Resizer</h3>
-          <p>Exact KB &amp; px</p>
-        </a>
-        <a class="sf-mini-card" href="./scanner-ocr-qr.html">
-          <div class="sf-icon-box t-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h6v6h-6z"/></svg></div>
-          <h3>QR &amp; Barcode</h3>
-          <p>Fast ID reader</p>
-        </a>
-      </div>
     </section>
+
+    <a class="sf-app-card" id="sfAppPromo" href="https://sfpdftools.blogspot.com" target="_blank" rel="noopener">
+      <img src="./favicon.svg" alt="SF PDF Tools Android app" width="46" height="46" />
+      <div class="sf-app-copy">
+        <h3>SF PDF Tools Android App</h3>
+        <p>Get offline Exam Answer-Key Evaluator, Aadhaar/PAN QR scanner &amp; Private Vault on Android.</p>
+      </div>
+      <span class="sf-app-pill">Get App</span>
+    </a>
 
     <div class="sf-empty" id="sfEmpty">No tools matched your search. Try another keyword or tap <strong>All</strong>.</div>
   </main>
 
   <footer class="sf-footer">
-    <span>© 2026 SF PDF Tools · Local browser toolkit</span>
-    <span>
-      <a href="./about.html">About</a> ·
-      <a href="./privacy-policy.html">Privacy</a> ·
-      <a href="./terms.html">Terms</a> ·
+    <span>© 2026 SF PDF Tools · Official browser companion toolkit</span>
+    <span class="sf-footer-links">
+      <a href="./about.html">About</a>
+      <a href="./privacy-policy.html">Privacy Policy</a>
+      <a href="./terms.html">Terms &amp; Conditions</a>
       <a href="./contact.html">Contact</a>
     </span>
   </footer>
 
-  <!-- Bottom App Navigation -->
   <nav class="sf-bottom-nav" aria-label="Bottom Navigation">
     <a class="sf-nav-item is-active" href="#top" data-nav="home">
       <span class="sf-nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg></span>
@@ -1063,7 +980,6 @@
     </button>
   </nav>
 
-  <!-- Settings & Privacy Sheet -->
   <div class="sf-sheet-backdrop" id="sfSheet" aria-hidden="true">
     <div class="sf-sheet" role="dialog" aria-modal="true" aria-label="Settings and Privacy">
       <div class="sf-sheet-head">
@@ -1099,13 +1015,12 @@
 
   <script>
   (() => {
-    // Search (#tags, category & multi-word) + Category Filtering
     const input = document.getElementById("sfSearch");
     const countEl = document.getElementById("sfCount");
     const filterBtns = Array.from(document.querySelectorAll(".sf-filter-btn"));
     const tools = Array.from(document.querySelectorAll('[data-tool="true"]'));
     const sections = Array.from(document.querySelectorAll(".sf-section"));
-    const quickExam = document.getElementById("sfQuickExam");
+    const appPromo = document.getElementById("sfAppPromo");
     const emptyEl = document.getElementById("sfEmpty");
     let activeCat = "all";
 
@@ -1117,20 +1032,17 @@
       tools.forEach((el) => {
         const cat = (el.dataset.category || "all").toLowerCase();
         const hay = `${el.dataset.title || ""} ${el.dataset.tags || ""} ${cat} ${el.textContent || ""}`.toLowerCase();
-        const matchCat = activeCat === "all" || cat === activeCat;
-        const matchQuery = terms.every((term) => hay.includes(term));
-        const show = matchCat && matchQuery;
+        const show = (activeCat === "all" || cat === activeCat) && terms.every((term) => hay.includes(term));
         el.style.display = show ? "" : "none";
         if (show) visible++;
       });
 
       sections.forEach((sec) => {
-        const secTools = Array.from(sec.querySelectorAll('[data-tool="true"]'));
-        const anyVisible = secTools.some((el) => el.style.display !== "none");
+        const anyVisible = Array.from(sec.querySelectorAll('[data-tool="true"]')).some((el) => el.style.display !== "none");
         sec.style.display = anyVisible ? "" : "none";
       });
 
-      if (quickExam) quickExam.style.display = (terms.length === 0 && activeCat === "all") ? "" : "none";
+      if (appPromo) appPromo.style.display = (terms.length === 0 && activeCat === "all") ? "" : "none";
       if (countEl) countEl.textContent = `${visible} ${visible === 1 ? "tool" : "tools"}`;
       if (emptyEl) emptyEl.style.display = visible === 0 ? "block" : "none";
     }
@@ -1156,7 +1068,6 @@
       input?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
-    // Hero Slides
     const slides = [
       {
         title: 'All-in-One <span class="accent">PDF Toolkit</span>',
@@ -1179,7 +1090,6 @@
       });
     });
 
-    // Settings Sheet & Theme Toggle
     const sheet = document.getElementById("sfSheet");
     const themeBtns = Array.from(document.querySelectorAll("[data-theme-val]"));
     const openSheet = () => {
@@ -1202,9 +1112,7 @@
 
     function applyTheme(mode) {
       currentMode = mode;
-      const resolved = mode === "system"
-        ? (mq && mq.matches ? "dark" : "light")
-        : mode;
+      const resolved = mode === "system" ? (mq && mq.matches ? "dark" : "light") : mode;
       document.documentElement.setAttribute("data-theme", resolved);
       themeBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.themeVal === mode));
       try { localStorage.setItem("sf-theme", mode); } catch (_) {}
@@ -1217,7 +1125,6 @@
       mq.addEventListener("change", () => { if (currentMode === "system") applyTheme("system"); });
     }
 
-    // Bottom Nav active highlight
     document.querySelectorAll(".sf-bottom-nav a").forEach((link) => {
       link.addEventListener("click", () => {
         document.querySelectorAll(".sf-nav-item").forEach((n) => n.classList.remove("is-active"));
