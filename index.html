@@ -1,33 +1,210 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="UTF-8">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f6ff"><meta name="description" content="Free browser-based PDF and image tools: merge, split, compress, convert, edit PDFs, resize images, scan documents and extract text with SF PDF Tools."><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="SF PDF Tools"><meta property="og:title" content="SF PDF Tools — Free PDF & Image Utilities"><meta property="og:description" content="Use simple browser-based tools to merge, split, convert and edit PDFs, resize images, scan documents and extract text.">
-<title>SF PDF Tools — PDF & Image Utilities</title>
-<style>
-:root{font-family:Arial,Helvetica,sans-serif;color:#18213b;background:#f7f8fc}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #e8eaf2;position:sticky;top:0;z-index:5}.wrap{max-width:1080px;margin:auto;padding:14px 20px}.nav{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}.logo{width:42px;height:42px;border-radius:13px;background:#273b83;color:white;display:grid;place-items:center;font-weight:900}.nav a{color:#34447f;text-decoration:none;font-weight:700;font-size:14px}.hero{padding:52px 20px 32px;text-align:center}.hero h1{font-size:clamp(30px,5vw,46px);margin:0 0 14px}.hero p{max-width:660px;margin:0 auto;color:#64708c;line-height:1.7}.badge{display:inline-block;background:#e9edff;color:#31468f;padding:7px 12px;border-radius:30px;font-size:12px;font-weight:700;margin-bottom:18px}.section{max-width:1080px;margin:auto;padding:12px 20px 34px}.section h2{font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card,.toolbox{background:#fff;border:1px solid #e8eaf2;border-radius:17px;padding:19px;box-shadow:0 5px 18px #1d2a5010}.icon{font-size:25px}.card h3{margin:12px 0 7px}.card p{color:#69748d;font-size:14px;line-height:1.6;margin:0}.status{display:inline-block;margin-top:13px;font-size:11px;font-weight:700;color:#176348;background:#e5f7ef;padding:6px 9px;border-radius:20px}.toolbox{margin-top:15px}.toolbox p{color:#65718a;line-height:1.6;font-size:14px}input[type=file]{width:100%;padding:13px;border:1px dashed #aeb8d2;border-radius:12px;background:#fafbff;margin:8px 0 12px}button{border:0;border-radius:11px;background:#2c438f;color:#fff;padding:12px 17px;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #7894ef;outline-offset:2px}.muted{font-size:12px;color:#78839a}.result{margin-top:12px;font-size:14px;color:#176348}footer{text-align:center;color:#7a849a;font-size:13px;padding:25px;border-top:1px solid #e8eaf2;background:#fff}
-</style></head><body>
-<header><div class="wrap nav"><div class="brand"><div class="logo">SF</div><span>SF PDF Tools</span></div><a href="#tools">PDF Tools</a></div></header>
-<main><section class="hero"><span class="badge">DOCUMENT & IMAGE TOOLKIT</span><h1>Work smarter with your documents</h1><p>Useful PDF and image utilities with a simple interface. Supported processing runs locally in your browser; your selected files are not uploaded by this page.</p></section>
-<section class="section" id="tools"><h2>Available tools</h2><div class="grid"><article class="card"><div class="icon">🖼️</div><h3>Image &amp; Exam Photo Tools</h3><p>Resize images by KB, compress photos, create passport photo sheets, and resize signatures.</p><a href="image-tools.html">Open tools →</a><span class="status">Added — testing needed</span></article><article class="card"><div class="icon">📷</div><h3>Scanner, OCR &amp; QR Tools</h3><p>Scan documents, recognize Hindi/English text, and read QR codes or barcodes.</p><a href="scanner-ocr-qr.html">Open tools →</a><span class="status">Added — testing needed</span></article><article class="card"><div class="icon">📖</div><h3>PDF Reader &amp; Viewer</h3><p>Read PDFs with zoom, search, thumbnails, bookmarks, rotation and full screen.</p><a href="pdf-reader.html">Open reader →</a><span class="status">Added — testing needed</span></article><article class="card"><div class="icon">✍️</div><h3>PDF Editor</h3><p>Add text, drawn signatures, highlights and basic shapes to PDF pages.</p><a href="pdf-editor.html">Open editor →</a><span class="status">Added — testing needed</span></article><article class="card"><div class="icon">🔁</div><h3>PDF Conversion Tools</h3><p>Export PDF pages as JPG/PNG, extract text, and convert basic DOCX text to PDF.</p><a href="conversion-tools.html">Open converters →</a><span class="status">Added — testing needed</span></article>
-<article class="card"><div class="icon">📄</div><h3>Merge PDF</h3><p>Combine multiple PDF files into one document.</p><a href="#merge">Open merge tool →</a><span class="status">Available — testing needed</span></article>
-<article class="card"><div class="icon">✂️</div><h3>Split / Extract PDF</h3><p>Extract selected pages by page number or range.</p><a href="split.html">Open tool →</a><span class="status">Available</span></article>
-<article class="card"><div class="icon">🔄</div><h3>Rotate PDF</h3><p>Rotate all pages or selected pages.</p><a href="rotate.html">Open tool →</a><span class="status">Available</span></article>
-<article class="card"><div class="icon">🗑️</div><h3>Delete PDF Pages</h3><p>Remove unwanted pages from a PDF.</p><a href="delete-pages.html">Open tool →</a><span class="status">Available</span></article>
-<article class="card"><div class="icon">↕️</div><h3>Reorder PDF Pages</h3><p>Change the order of pages in a PDF.</p><a href="reorder.html">Open tool →</a><span class="status">Available</span></article>
-<article class="card"><div class="icon">🖼️</div><h3>PDF to Images</h3><p>Export each PDF page as a PNG image.</p><a href="pdf-to-images.html">Open tool →</a><span class="status">Available</span></article>
-<article class="card"><div class="icon">🗜️</div><h3>Compress PDF</h3><p>Reduce PDF file size with image-based compression.</p><a href="compress.html">Open tool →</a><span class="status">Available</span></article>
-<article class="card"><div class="icon">🖼️</div><h3>JPG / PNG to PDF</h3><p>Convert selected images into a PDF document.</p><a href="image-to-pdf.html">Open tool →</a><span class="status">Available</span></article><article class="card"><div class="icon">📝</div><h3>PDF to Text</h3><p>Extract selectable text from PDF pages.</p><a href="pdf-to-text.html">Open tool →</a><span class="status">Available</span></article><article class="card"><div class="icon">🔢</div><h3>Page Numbers</h3><p>Add page numbers to every PDF page.</p><a href="page-numbers.html">Open tool →</a><span class="status">Available</span></article><article class="card"><div class="icon">💧</div><h3>PDF Watermark</h3><p>Add a visible text watermark to PDF pages.</p><a href="watermark.html">Open tool →</a><span class="status">Available</span></article><article class="card"><div class="icon">📑</div><h3>Header &amp; Footer</h3><p>Add custom header and footer text.</p><a href="header-footer.html">Open tool →</a><span class="status">Available</span></article><article class="card"><div class="icon">ℹ️</div><h3>PDF Metadata Editor</h3><p>View and update basic document metadata.</p><a href="metadata.html">Open tool →</a><span class="status">Available</span></article><article class="card"><div class="icon">🛡️</div><h3>PDF Security &amp; Management</h3><p>Open password, metadata, split, delete, reorder and rotate tools from one place.</p><a href="pdf-security-management.html">Open management hub →</a><span class="status">Hub added</span></article><article class="card"><div class="icon">🔐</div><h3>PDF Security &amp; Repair</h3><p>Lock, unlock with password, or attempt PDF repair.</p><a href="security-repair.html">Open tool →</a><span class="status">Added — testing needed</span></article><article class="card"><div class="icon">🧰</div><h3>PDF Pro Tools</h3><p>Fill forms, crop page view, and flatten form fields.</p><a href="pdf-pro-tools.html">Open tool →</a><span class="status">Added — testing needed</span></article><article class="card"><div class="icon">⚖️</div><h3>Advanced PDF Tools</h3><p>Visual compare, Bates numbering and booklet imposition.</p><a href="advanced-pdf-tools.html">Open tool →</a><span class="status">Added — testing needed</span></article>
-</div>
-<div class="toolbox" id="merge"><h2>Merge PDF files</h2><p>Select two or more PDF files. They will be combined in the order you select them. Processing happens in this browser session.</p>
-<input id="pdfFiles" type="file" accept="application/pdf,.pdf" multiple><button id="mergeBtn">Merge and download PDF</button><div class="muted">Do not close this page while processing. Password-protected PDFs may not be supported.</div><div id="mergeResult" class="result" role="status"></div></div>
-</section></main><footer style="text-align:center;padding:24px 16px;color:#64708c;line-height:2">© 2026 SF PDF Tools · Independent website project. Android app source and releases are separate.<br><a href="about.html">About</a> · <a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="contact.html">Contact & Feedback</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script>
-const input=document.getElementById('pdfFiles'),button=document.getElementById('mergeBtn'),result=document.getElementById('mergeResult');
-button.addEventListener('click',async()=>{const files=[...input.files];if(files.length<2){result.textContent='Please select at least two PDF files.';return;}if(files.length>50){result.textContent='For stability, merge no more than 50 files at a time.';return;}if(files.some(f=>!(/\\.pdf$/i.test(f.name))||f.type&&f.type!=='application/pdf')){result.textContent='Please select PDF files only.';return;}const total=files.reduce((n,f)=>n+f.size,0);if(files.some(f=>f.size>100*1024*1024)||total>200*1024*1024){result.textContent='For stability, each PDF must be 100 MB or smaller and the combined size must not exceed 200 MB.';return;}if(!window.PDFLib){result.textContent='PDF library could not load. Check your internet connection and retry.';return;}button.disabled=true;result.textContent='Merging PDFs…';try{const merged=await PDFLib.PDFDocument.create();let pageTotal=0;for(const file of files){const source=await PDFLib.PDFDocument.load(await file.arrayBuffer());pageTotal+=source.getPageCount();if(pageTotal>1000)throw Error('page-limit');const pages=await merged.copyPages(source,source.getPageIndices());pages.forEach(page=>merged.addPage(page));}const output=await merged.save();const blob=new Blob([output],{type:'application/pdf'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sf-merged.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);result.textContent='Done — '+pageTotal+' page(s) merged. Your download has started.';}catch(e){result.textContent=e.message==='page-limit'?'The combined PDF exceeds the 1,000-page limit.':'Could not merge these files. Check that each file is a valid, unencrypted PDF.';}finally{button.disabled=false;}});
-</script>
-    <!-- aapke baaki sections aur footer yahan honge -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SF PDF Tools — Browser PDF & Image Toolkit</title>
+  <meta name="description" content="SF PDF Tools: local browser-based PDF merge, split, compress, OCR, QR scanner, and image utilities." />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="sf-header">
+    <div class="sf-header-inner">
+      <a class="sf-brand" href="./index.html">
+        <span class="sf-brand-badge">SF</span>
+        <span>SF PDF Tools</span>
+      </a>
+      <nav style="display:flex; gap:14px; font-size:14px; font-weight:600;">
+        <a href="./about.html" style="color:var(--ink); text-decoration:none;">About</a>
+        <a href="./privacy-policy.html" style="color:var(--ink); text-decoration:none;">Privacy</a>
+        <a href="./contact.html" style="color:var(--ink); text-decoration:none;">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="sf-hero">
+    <span class="sf-hero-pill">SF PDF TOOLS · LOCAL BROWSER SUITE</span>
+    <h1>Work smarter with your documents</h1>
+    <p>All-in-one PDF and image utilities designed for speed and privacy. Supported tools run locally in your browser without uploading files to external servers.</p>
+    <div class="sf-trust">
+      <span>✓ Offline-first workflow</span>
+      <span>✓ No account required</span>
+      <span>✓ Student &amp; office ready</span>
+    </div>
+  </section>
+
+  <div class="sf-toolbar">
+    <input id="sfSearch" class="sf-search" type="search" placeholder="Search tools (merge, OCR, watermark, passport photo...)" aria-label="Search tools" />
+    <div class="sf-filters" role="group" aria-label="Tool categories">
+      <button class="sf-filter-btn is-active" type="button" data-filter="all">All</button>
+      <button class="sf-filter-btn" type="button" data-filter="organize">Organize</button>
+      <button class="sf-filter-btn" type="button" data-filter="convert">Convert &amp; Edit</button>
+      <button class="sf-filter-btn" type="button" data-filter="security">Security</button>
+      <button class="sf-filter-btn" type="button" data-filter="exam">Scan &amp; Exam</button>
+    </div>
+  </div>
+
+  <main class="sf-grid" id="sfGrid">
+    <article class="sf-card" data-category="organize" data-title="Merge PDF">
+      <div class="sf-card-top"><div class="sf-icon-box">M</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>Merge PDF</h3>
+      <p>Combine multiple PDF files into a single document in your preferred order.</p>
+      <a class="sf-btn" href="./merge.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="organize" data-title="Split Extract PDF">
+      <div class="sf-card-top"><div class="sf-icon-box">S</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>Split / Extract PDF</h3>
+      <p>Extract selected pages by page number or custom range.</p>
+      <a class="sf-btn" href="./split.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="organize" data-title="Rotate PDF">
+      <div class="sf-card-top"><div class="sf-icon-box">R</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>Rotate PDF</h3>
+      <p>Rotate all pages or specific pages to fix orientation.</p>
+      <a class="sf-btn" href="./rotate.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="organize" data-title="Delete PDF Pages">
+      <div class="sf-card-top"><div class="sf-icon-box">D</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>Delete PDF Pages</h3>
+      <p>Remove unwanted or blank pages from a PDF cleanly.</p>
+      <a class="sf-btn" href="./delete-pages.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="organize" data-title="Reorder PDF Pages">
+      <div class="sf-card-top"><div class="sf-icon-box">↕</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>Reorder PDF Pages</h3>
+      <p>Rearrange page sequences quickly before sharing or printing.</p>
+      <a class="sf-btn" href="./reorder.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="convert" data-title="Compress PDF">
+      <div class="sf-card-top"><div class="sf-icon-box">C</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>Compress PDF</h3>
+      <p>Reduce PDF file size for faster uploads and form submissions.</p>
+      <a class="sf-btn" href="./compress.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="convert" data-title="PDF to Images">
+      <div class="sf-card-top"><div class="sf-icon-box">IMG</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>PDF to Images</h3>
+      <p>Export PDF pages as high-clarity PNG images.</p>
+      <a class="sf-btn" href="./pdf-to-images.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="convert" data-title="JPG PNG to PDF">
+      <div class="sf-card-top"><div class="sf-icon-box">PDF</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>JPG / PNG to PDF</h3>
+      <p>Convert selected photos and scans into a single PDF.</p>
+      <a class="sf-btn" href="./image-to-pdf.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="convert" data-title="PDF to Text">
+      <div class="sf-card-top"><div class="sf-icon-box">TXT</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>PDF to Text</h3>
+      <p>Extract selectable text from PDF pages for easy copying.</p>
+      <a class="sf-btn" href="./pdf-to-text.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="convert" data-title="PDF Reader Viewer">
+      <div class="sf-card-top"><div class="sf-icon-box">👁</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>PDF Reader &amp; Viewer</h3>
+      <p>Read documents with zoom, search, thumbnails, and rotation.</p>
+      <a class="sf-btn" href="./pdf-reader.html">Open Reader</a>
+    </article>
+
+    <article class="sf-card" data-category="convert" data-title="PDF Editor">
+      <div class="sf-card-top"><div class="sf-icon-box">✎</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>PDF Editor</h3>
+      <p>Add text, signatures, highlights, and basic annotations.</p>
+      <a class="sf-btn" href="./pdf-editor.html">Open Editor</a>
+    </article>
+
+    <article class="sf-card" data-category="convert" data-title="PDF Conversion Tools">
+      <div class="sf-card-top"><div class="sf-icon-box">⇄</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>PDF Conversion Tools</h3>
+      <p>Access image export, text extraction, and basic document converters.</p>
+      <a class="sf-btn" href="./conversion-tools.html">Open Converters</a>
+    </article>
+
+    <article class="sf-card" data-category="organize" data-title="Page Numbers">
+      <div class="sf-card-top"><div class="sf-icon-box">#</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>Page Numbers</h3>
+      <p>Stamp clean page numbers across every PDF page.</p>
+      <a class="sf-btn" href="./page-numbers.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="organize" data-title="PDF Watermark">
+      <div class="sf-card-top"><div class="sf-icon-box">💧</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>PDF Watermark</h3>
+      <p>Add visible text watermarks to protect draft documents.</p>
+      <a class="sf-btn" href="./watermark.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="organize" data-title="Header Footer">
+      <div class="sf-card-top"><div class="sf-icon-box">H/F</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>Header &amp; Footer</h3>
+      <p>Insert custom header and footer labels on document pages.</p>
+      <a class="sf-btn" href="./header-footer.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="security" data-title="PDF Metadata Editor">
+      <div class="sf-card-top"><div class="sf-icon-box">i</div><span class="sf-badge sf-badge--ready">Ready</span></div>
+      <h3>PDF Metadata Editor</h3>
+      <p>Inspect and update title, author, and document properties.</p>
+      <a class="sf-btn" href="./metadata.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="security" data-title="PDF Security Management">
+      <div class="sf-card-top"><div class="sf-icon-box">🛡</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>PDF Security &amp; Management</h3>
+      <p>Manage passwords, metadata, and page structure in one hub.</p>
+      <a class="sf-btn" href="./pdf-security-management.html">Open Hub</a>
+    </article>
+
+    <article class="sf-card" data-category="security" data-title="PDF Security Repair">
+      <div class="sf-card-top"><div class="sf-icon-box">🔒</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>PDF Security &amp; Repair</h3>
+      <p>Lock, unlock, or attempt recovery on damaged PDFs.</p>
+      <a class="sf-btn" href="./security-repair.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="security" data-title="PDF Pro Tools">
+      <div class="sf-card-top"><div class="sf-icon-box">🧰</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>PDF Pro Tools</h3>
+      <p>Fill forms, crop page views, and flatten interactive fields.</p>
+      <a class="sf-btn" href="./pdf-pro-tools.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="security" data-title="Advanced PDF Tools">
+      <div class="sf-card-top"><div class="sf-icon-box">⚖</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>Advanced PDF Tools</h3>
+      <p>Visual compare, Bates numbering, and booklet imposition.</p>
+      <a class="sf-btn" href="./advanced-pdf-tools.html">Open Tool</a>
+    </article>
+
+    <article class="sf-card" data-category="exam" data-title="Image Exam Photo Tools">
+      <div class="sf-card-top"><div class="sf-icon-box">🖼</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>Image &amp; Exam Photo Tools</h3>
+      <p>Resize by KB, compress photos, make passport sheets, and resize signatures.</p>
+      <a class="sf-btn" href="./image-tools.html">Open Tools</a>
+    </article>
+
+    <article class="sf-card" data-category="exam" data-title="Scanner OCR QR Tools">
+      <div class="sf-card-top"><div class="sf-icon-box">📷</div><span class="sf-badge sf-badge--beta">Beta</span></div>
+      <h3>Scanner, OCR &amp; QR Tools</h3>
+      <p>Scan documents, recognize Hindi/English text, and read QR or barcodes.</p>
+      <a class="sf-btn" href="./scanner-ocr-qr.html">Open Tools</a>
+    </article>
+  </main>
+
+  <footer class="sf-footer">
+    <span>SF PDF Tools · Support: support.sfpdftools@gmail.com</span>
+    <span><a href="./terms.html" style="color:inherit;">Terms</a> · <a href="./sitemap.xml" style="color:inherit;">Sitemap</a></span>
+  </footer>
 
   <script>
   (() => {
@@ -58,5 +235,4 @@ button.addEventListener('click',async()=>{const files=[...input.files];if(files.
   })();
   </script>
 </body>
-
-</body></html>
+</html>
