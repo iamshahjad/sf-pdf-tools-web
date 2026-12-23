@@ -166,7 +166,7 @@ function parseAnswers(src,kind='key'){
   const im=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);if(!im)continue;
   const id=im[1];
   const correct=block.match(/(?:Correct\s*(?:Option(?:\(s\))?|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8])\b/i);
-  const chosen=block.match(/(?:Chosen\s*Option|Selected\s*(?:Option|Answer)|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
+  const chosen=block.match(/(?:Chosen\s*(?:Option|Answer)|Selected\s*(?:Option|Answer)|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
   if(kind==='key'&&correct)add(id,correct[1]);
   if(kind==='response'&&chosen)add(id,chosen[1]);
  }
@@ -209,7 +209,7 @@ function parseCbtPairs(src){
  for(let i=0;i<starts.length;i++){
   const block=text.slice(starts[i],starts[i+1]??text.length);
   const im=block.match(/(?:Question\s*ID|Q\.\s*ID|Question\s*No\.?|Q(?:uestion)?\s*No\.?)\s*[:#-]?\s*([A-Z0-9/_-]+)/i);if(!im)continue;
-  const id=im[1],cm=block.match(/(?:Correct\s*(?:Option(?:\(s\))?|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8])\b/i),rm=block.match(/(?:Chosen\s*Option|Selected\s*(?:Option|Answer)|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
+  const id=im[1],cm=block.match(/(?:Correct\s*(?:Option(?:\(s\))?|Answer)|Official\s*Answer|Answer\s*Key|Right\s*Answer)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8])\b/i),rm=block.match(/(?:Chosen\s*(?:Option|Answer)|Selected\s*(?:Option|Answer)|Candidate(?:'s)?\s*(?:Response|Answer)|Your\s*(?:Answer|Response)|Marked\s*Option|Response\s*Option)\s*[:：=\-]?\s*(?:Option\s*)?([A-H]|[1-8]|Not\s*Answered|NA)\b/i);
   if(cm)out.key.set(id,cm[1].toUpperCase());if(rm)out.response.set(id,/^(NA|NOT)/i.test(rm[1])?'':rm[1].toUpperCase());
  }
  return out;
@@ -251,8 +251,8 @@ $('calculate').onclick=()=>{
  const key=parseAnswers($('keyText').value,'key'),response=parseAnswers($('responseText').value,'response');
  const positive=Number($('positive').value),negative=Number($('negative').value),unattempted=Number($('unattempted').value),totalInput=Number($('totalQuestions').value);
  if(!key.size){$('analysisStatus').textContent='No numbered answer-key entries found. Open “Review / correct extracted answers” and enter answers like 1 A, 2 C.';return}
- if(!Number.isFinite(positive)||positive<0||!Number.isFinite(negative)||negative<0||!Number.isFinite(unattempted)){ $('analysisStatus').textContent='Please enter valid marking values.';return}
- const ids=[...new Set([...key.keys(),...response.keys()])].filter(id=>!id.endsWith('__chosen'));
+ if(!Number.isFinite(positive)||positive<0||!Number.isFinite(negative)||negative<0||!Number.isFinite(unattempted)||!Number.isFinite(totalInput)||totalInput<0||(totalInput>0&&!Number.isInteger(totalInput))){ $('analysisStatus').textContent='Please enter valid marking values.';return}
+ const ids=[...new Set([...key.keys(),...response.keys()])];
  if(!key.size){$('analysisStatus').textContent='No official correct answers detected. Review the answer-key PDF extraction and enter correct options in the review area.';return}
  if(ids.length>10000){$('analysisStatus').textContent='Question count cannot exceed 10,000.';return}
  const rows=[];let c=0,w=0,u=0,score=0;
