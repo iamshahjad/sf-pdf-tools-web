@@ -148,6 +148,9 @@
     swapLogos();
     if (document.body && document.body.dataset.sfNative === "true") return;
 
+    // Keep the homepage untouched; unify only inner tool and category pages.
+    if (pageName !== "index.html") document.body.classList.add("sf-inner-ui");
+
     applySavedTheme();
 
     // Old blue "SF" badge ko official PNG logo se replace karein aur brand title bada/bold karein
@@ -372,6 +375,143 @@
           font-size: 12.5px;
           font-weight: 700;
           box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        /* Shared inner-page design system: visual-only, scoped away from homepage. */
+        body.sf-inner-ui {
+          min-height: 100vh !important;
+          background: var(--sf-bg) !important;
+          color: var(--sf-ink) !important;
+          line-height: 1.55 !important;
+          padding: 0 0 82px !important;
+        }
+        body.sf-inner-ui > main,
+        body.sf-inner-ui main.wrap,
+        body.sf-inner-ui .wrap,
+        body.sf-inner-ui .sf-tool-shell {
+          width: min(100% - 28px, 900px) !important;
+          max-width: 900px !important;
+          margin: 0 auto !important;
+          padding: 18px 0 24px !important;
+        }
+        body.sf-inner-ui h1 {
+          margin: 12px 0 8px !important;
+          font-size: clamp(25px, 5vw, 32px) !important;
+          line-height: 1.18 !important;
+          letter-spacing: -0.035em !important;
+          font-weight: 850 !important;
+        }
+        body.sf-inner-ui h2 {
+          margin: 0 0 10px !important;
+          font-size: clamp(17px, 3.5vw, 20px) !important;
+          line-height: 1.3 !important;
+          font-weight: 780 !important;
+        }
+        body.sf-inner-ui h3 { font-size: 16px !important; line-height: 1.35 !important; }
+        body.sf-inner-ui p {
+          line-height: 1.65 !important;
+          font-size: 14px !important;
+        }
+        body.sf-inner-ui .box,
+        body.sf-inner-ui .card,
+        body.sf-inner-ui section.box,
+        body.sf-inner-ui .tool-card,
+        body.sf-inner-ui .tool-panel,
+        body.sf-inner-ui .panel,
+        body.sf-inner-ui .field,
+        body.sf-inner-ui .sf-tool-shell {
+          background: var(--sf-surface) !important;
+          color: var(--sf-ink) !important;
+          border: 1px solid var(--sf-line) !important;
+          border-radius: 18px !important;
+          box-shadow: 0 7px 22px rgba(109, 40, 217, 0.055) !important;
+        }
+        body.sf-inner-ui .box,
+        body.sf-inner-ui section.box,
+        body.sf-inner-ui .card,
+        body.sf-inner-ui .panel,
+        body.sf-inner-ui .tool-panel {
+          padding: clamp(14px, 3vw, 22px) !important;
+          margin: 12px 0 !important;
+        }
+        body.sf-inner-ui input:not([type="checkbox"]):not([type="radio"]),
+        body.sf-inner-ui select,
+        body.sf-inner-ui textarea {
+          min-height: 44px !important;
+          padding: 10px 12px !important;
+          font: inherit !important;
+          font-size: 14px !important;
+          border-radius: 11px !important;
+        }
+        body.sf-inner-ui input[type="file"] {
+          min-height: 48px !important;
+          padding: 7px !important;
+          border-style: dashed !important;
+        }
+        body.sf-inner-ui button,
+        body.sf-inner-ui input[type="submit"],
+        body.sf-inner-ui .btn {
+          min-height: 42px !important;
+          padding: 10px 15px !important;
+          border-radius: 11px !important;
+          font: inherit !important;
+          font-size: 13px !important;
+          font-weight: 750 !important;
+          line-height: 1.25 !important;
+          transition: filter .15s ease, transform .15s ease !important;
+        }
+        body.sf-inner-ui button:active,
+        body.sf-inner-ui .btn:active { transform: translateY(1px) !important; }
+        body.sf-inner-ui button:focus-visible,
+        body.sf-inner-ui a:focus-visible,
+        body.sf-inner-ui input:focus-visible,
+        body.sf-inner-ui select:focus-visible,
+        body.sf-inner-ui textarea:focus-visible {
+          outline: 3px solid rgba(124, 58, 237, .35) !important;
+          outline-offset: 2px !important;
+        }
+        body.sf-inner-ui .row,
+        body.sf-inner-ui .actions {
+          row-gap: 9px !important;
+        }
+        body.sf-inner-ui .stage,
+        body.sf-inner-ui .preview,
+        body.sf-inner-ui canvas {
+          max-width: 100% !important;
+        }
+        body.sf-inner-ui .status,
+        body.sf-inner-ui [role="status"],
+        body.sf-inner-ui .hint,
+        body.sf-inner-ui .warn {
+          overflow-wrap: anywhere !important;
+        }
+        body.sf-inner-ui .site-footer {
+          width: min(100% - 28px, 900px) !important;
+          margin: 20px auto 28px !important;
+          padding: 16px 0 !important;
+          border-top: 1px solid var(--sf-line) !important;
+          color: var(--sf-muted) !important;
+        }
+        body.sf-inner-ui .site-footer a {
+          min-height: 42px !important;
+          color: var(--sf-violet-deep) !important;
+        }
+        @media (max-width: 560px) {
+          body.sf-inner-ui > main,
+          body.sf-inner-ui main.wrap,
+          body.sf-inner-ui .wrap,
+          body.sf-inner-ui .sf-tool-shell {
+            width: min(100% - 24px, 900px) !important;
+            padding-top: 14px !important;
+          }
+          body.sf-inner-ui .box,
+          body.sf-inner-ui section.box,
+          body.sf-inner-ui .card,
+          body.sf-inner-ui .panel {
+            border-radius: 15px !important;
+          }
+          body.sf-inner-ui button,
+          body.sf-inner-ui input[type="submit"] { max-width: 100% !important; }
         }
       `;
       document.head.appendChild(style);
