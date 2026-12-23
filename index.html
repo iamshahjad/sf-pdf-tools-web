@@ -26,4 +26,37 @@
 <script>
 const input=document.getElementById('pdfFiles'),button=document.getElementById('mergeBtn'),result=document.getElementById('mergeResult');
 button.addEventListener('click',async()=>{const files=[...input.files];if(files.length<2){result.textContent='Please select at least two PDF files.';return;}if(files.length>50){result.textContent='For stability, merge no more than 50 files at a time.';return;}if(files.some(f=>!(/\\.pdf$/i.test(f.name))||f.type&&f.type!=='application/pdf')){result.textContent='Please select PDF files only.';return;}const total=files.reduce((n,f)=>n+f.size,0);if(files.some(f=>f.size>100*1024*1024)||total>200*1024*1024){result.textContent='For stability, each PDF must be 100 MB or smaller and the combined size must not exceed 200 MB.';return;}if(!window.PDFLib){result.textContent='PDF library could not load. Check your internet connection and retry.';return;}button.disabled=true;result.textContent='Merging PDFs…';try{const merged=await PDFLib.PDFDocument.create();let pageTotal=0;for(const file of files){const source=await PDFLib.PDFDocument.load(await file.arrayBuffer());pageTotal+=source.getPageCount();if(pageTotal>1000)throw Error('page-limit');const pages=await merged.copyPages(source,source.getPageIndices());pages.forEach(page=>merged.addPage(page));}const output=await merged.save();const blob=new Blob([output],{type:'application/pdf'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sf-merged.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);result.textContent='Done — '+pageTotal+' page(s) merged. Your download has started.';}catch(e){result.textContent=e.message==='page-limit'?'The combined PDF exceeds the 1,000-page limit.':'Could not merge these files. Check that each file is a valid, unencrypted PDF.';}finally{button.disabled=false;}});
-</script></body></html>
+</script>
+    <!-- aapke baaki sections aur footer yahan honge -->
+
+  <script>
+  (() => {
+    const input = document.getElementById("sfSearch");
+    const buttons = document.querySelectorAll("[data-filter]");
+    const cards = document.querySelectorAll("[data-category]");
+    let activeCat = "all";
+
+    function applyFilter() {
+      const q = (input?.value || "").trim().toLowerCase();
+      cards.forEach((card) => {
+        const cat = card.dataset.category || "all";
+        const text = (card.dataset.title || card.textContent || "").toLowerCase();
+        const show = (activeCat === "all" || cat === activeCat) && (!q || text.includes(q));
+        card.style.display = show ? "" : "none";
+      });
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.filter;
+        buttons.forEach((b) => b.classList.toggle("is-active", b === btn));
+        applyFilter();
+      });
+    });
+
+    input?.addEventListener("input", applyFilter);
+  })();
+  </script>
+</body>
+
+</body></html>
