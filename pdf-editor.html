@@ -37,6 +37,70 @@
  .savebar .hint{min-width:0}
 }
 @media(max-width:360px){.editor-toolbar{flex-wrap:wrap}.editor-toolbar .row{width:100%;justify-content:space-between}}
+
+/* SF PDF Editor — refined mobile workbench */
+.wrap{max-width:1040px!important}
+.wrap>p:first-child{margin:8px 0 22px!important}
+.brand{gap:11px!important;font-weight:850!important}
+#file{min-height:54px!important}
+#info{font-size:13px!important;font-weight:650!important}
+section.box:nth-of-type(2){padding:clamp(12px,2vw,20px)!important}
+section.box:nth-of-type(2)>h2{margin-bottom:14px!important}
+.editor-toolbar{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;padding:9px!important;margin:0 0 10px!important;background:#f8f6fd!important;border:1px solid #e9e2f4!important;border-radius:14px!important}
+.editor-toolbar .row:first-child{min-width:0!important;display:flex!important;align-items:center!important;gap:5px!important}
+.editor-toolbar .row:last-child{display:flex!important;align-items:center!important;gap:5px!important}
+.editor-toolbar label{font-size:12px!important;font-weight:750!important;color:#53516a!important}
+.editor-toolbar input{width:52px!important;height:38px!important;min-height:38px!important;text-align:center!important;font-weight:700!important}
+.editor-toolbar #total{font-size:12px!important;white-space:nowrap!important}
+.editor-toolbar #zoom{font-size:13px!important;font-weight:750!important;min-width:42px!important;text-align:center!important}
+.editor-toolbar button{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:5px!important;margin:0!important}
+.stage{height:clamp(230px,43svh,440px)!important;min-height:230px!important;max-height:440px!important;padding:12px!important;background:linear-gradient(145deg,#eef1fa,#e9eaf5)!important;border:1px solid #e1e4ef!important;border-radius:16px!important}
+.stage canvas{display:block!important;width:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;box-shadow:0 8px 24px rgba(28,31,55,.14)!important}
+.stage.empty-stage{height:150px!important;min-height:150px!important;max-height:150px!important}
+.tool-tabs{position:sticky!important;top:6px!important;z-index:20!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:5px!important;margin:12px 0 10px!important;background:rgba(245,241,252,.96)!important;backdrop-filter:blur(12px)!important;border:1px solid #e8e0f3!important;border-radius:15px!important;box-shadow:0 4px 16px rgba(48,29,78,.06)!important}
+.tool-tabs button{min-width:0!important;min-height:42px!important;border-radius:11px!important;font-size:13px!important;font-weight:750!important}
+.tools>div{padding:clamp(13px,2vw,20px)!important;border-radius:17px!important;box-shadow:0 4px 18px rgba(48,29,78,.035)!important}
+.tools>div>b{font-size:18px!important;font-weight:800!important;margin-bottom:14px!important}
+.tools>div label{font-size:13px!important;font-weight:700!important;color:#4b4960!important;margin:10px 0 6px!important}
+.tools>div input[type=text],.tools>div input[type=number],.tools>div select{width:100%!important;max-width:none!important}
+.tools>div button{margin:10px 6px 0 0!important}
+#panel-text,#panel-highlight,#panel-shape{display:none!important}
+#panel-text.active-panel,#panel-highlight.active-panel,#panel-shape.active-panel,#panel-signature.active-panel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:14px!important;align-items:end!important}
+#panel-text>b,#panel-highlight>b,#panel-shape>b,#panel-signature>b,#panel-signature>p,#panel-signature canvas{grid-column:1/-1!important}
+#panel-text label:nth-of-type(1),#panel-highlight label:nth-of-type(1),#panel-shape label:nth-of-type(1){grid-column:1/-1!important}
+#panel-text input[type=text]{grid-column:1/-1!important}
+#panel-text label:nth-of-type(2){grid-column:1!important}
+#panel-text #fontSize{grid-column:1!important}
+#panel-text #addText{grid-column:1/-1!important;justify-self:start!important}
+#panel-highlight label,#panel-shape label{grid-column:auto!important}
+#panel-highlight button,#panel-shape button{grid-column:1/-1!important;justify-self:start!important}
+#panel-signature.active-panel{display:block!important}
+#panel-signature canvas{height:112px!important;min-height:112px!important;max-width:100%!important;background:linear-gradient(#fff,#fcfbff)!important}
+.savebar{display:grid!important;grid-template-columns:1fr!important;gap:7px!important;margin-top:12px!important;padding:12px!important;border-radius:15px!important;background:#fbf9ff!important}
+.savebar #save{width:100%!important;min-height:50px!important;font-size:15px!important;letter-spacing:.01em!important}
+.savebar .hint{font-size:12px!important;line-height:1.45!important}
+#status{font-size:13px!important;font-weight:650!important;padding:7px 2px!important}
+.warn{margin-top:16px!important;line-height:1.65!important}
+@media(min-width:700px){
+ .stage{height:min(58vh,620px)!important;max-height:620px!important}
+ #panel-text.active-panel{grid-template-columns:minmax(0,2fr) minmax(150px,1fr)!important}
+ #panel-text>b,#panel-text label:nth-of-type(1),#panel-text input[type=text],#panel-text #addText{grid-column:1/-1!important}
+ #panel-highlight.active-panel,#panel-shape.active-panel{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+ .editor-toolbar{grid-template-columns:minmax(0,1fr) auto!important}
+ .editor-toolbar .row:first-child{gap:3px!important}
+ .editor-toolbar .row:last-child{gap:2px!important}
+ .editor-toolbar button{width:32px!important;min-width:32px!important;height:34px!important;min-height:34px!important}
+ .editor-toolbar input{width:43px!important;padding:5px!important}
+ .tool-tabs{top:3px!important;gap:3px!important}
+ .tool-tabs button{font-size:12px!important;padding:8px 2px!important}
+ #panel-text.active-panel,#panel-highlight.active-panel,#panel-shape.active-panel{grid-template-columns:minmax(0,1fr)!important}
+ #panel-text>b,#panel-highlight>b,#panel-shape>b,#panel-text label,#panel-highlight label,#panel-shape label,#panel-text input,#panel-highlight input,#panel-shape input,#panel-highlight button,#panel-shape button,#panel-text #addText{grid-column:1!important}
+ .stage{height:clamp(220px,38svh,360px)!important;min-height:220px!important}
+ .stage.empty-stage{height:132px!important;min-height:132px!important;max-height:132px!important}
+}
+
 </style></head><body><main class="wrap"><p><a class="brand" href="index.html"><span class="logo">SF</span>SF PDF Tools</a></p><h1>PDF Editor</h1><p>Add text, signatures, highlights and simple shapes to PDF pages. Edits are applied to a new downloaded copy in your browser.</p>
 <section class="box"><h2>1. Open PDF</h2><input id="file" type="file" accept="application/pdf,.pdf"><div id="info" class="hint"></div></section>
 <section class="box"><h2>2. Page &amp; editing tools</h2><div class="editor-toolbar"><div class="row"><button id="prev" class="alt" disabled>←</button><label style="margin:0">Page <input id="page" type="number" min="1" value="1" disabled><span id="total" class="hint">/ 0</span></label><button id="next" class="alt" disabled>→</button></div><div class="row"><button id="zoomOut" class="alt" disabled>−</button><span id="zoom">100%</span><button id="zoomIn" class="alt" disabled>+</button></div></div>
