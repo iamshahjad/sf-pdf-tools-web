@@ -30,4 +30,5 @@ $('qrImage').onclick=async()=>{const f=$('qrFile').files[0];if(!f){say('qrStatus
 $('qrCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('qrOutput').value);say('qrStatus','Result copied.')}catch(e){say('qrStatus','Clipboard unavailable; select and copy manually.')}};
 $('qrOpen').onclick=()=>{try{const u=new URL($('qrOutput').value.trim());if(!['http:','https:'].includes(u.protocol))throw Error();window.open(u.href,'_blank','noopener,noreferrer')}catch(e){say('qrStatus','Result is not a valid HTTP/HTTPS link.')}};
 window.addEventListener('pagehide',()=>{stop(scanStream);stop(qrStream);stopQrCamera();stop(scanStream);scanStream=null;$('video').srcObject=null;$('qrVideo').srcObject=null;scanImages=[]});
-</script></body></html>
+</script>  <script src="./app-theme.js"></script>
+</body></html>
