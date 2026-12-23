@@ -111,7 +111,7 @@ let lastRows=[],lastSummary=null;
 const MAX_SIZE=40*1024*1024,MAX_PAGES=80;
 async function getPdfBytes(file,url,label){
  if(file){
-  if(!/\.pdf$/i.test(file.name)||(file.type&&file.type!=='application/pdf'))throw Error('Please choose a valid PDF for '+label+'.');
+  if(!/\.pdf$/i.test(file.name))throw Error('Please choose a valid PDF for '+label+'.');
   if(file.size>MAX_SIZE)throw Error('Each PDF must be 40 MB or smaller.');
   return await file.arrayBuffer();
  }
@@ -133,6 +133,7 @@ async function readPdf(file,url,label,optional=false){
  const doc=await pdfjsLib.getDocument({data:bytes}).promise;
  if(doc.numPages>MAX_PAGES)throw Error('For browser stability, each PDF is limited to '+MAX_PAGES+' pages.');
  let text='',ocrUsed=false;
+ try{
  for(let n=1;n<=doc.numPages;n++){
   const page=await doc.getPage(n),tc=await page.getTextContent();
   const lineItems=tc.items.filter(x=>x.str&&x.str.trim());
@@ -145,13 +146,16 @@ async function readPdf(file,url,label,optional=false){
    if(!window.Tesseract)throw Error('This PDF appears scanned but OCR library did not load. Check internet and retry.');
    const viewport=page.getViewport({scale:1.65}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-   await page.render({canvasContext:ctx,viewport}).promise;
-   const result=await Tesseract.recognize(canvas,'eng',{logger:m=>{if(m.status==='recognizing text')$('processStatus').textContent=label+': OCR page '+n+'/'+doc.numPages+' ('+Math.round((m.progress||0)*100)+'%)'}});
-   text+=result.data.text+'\n';canvas.width=canvas.height=1;
+   try{
+    await page.render({canvasContext:ctx,viewport}).promise;
+    const result=await Tesseract.recognize(canvas,'eng',{logger:m=>{if(m.status==='recognizing text')$('processStatus').textContent=label+': OCR page '+n+'/'+doc.numPages+' ('+Math.round((m.progress||0)*100)+'%)'}});
+    text+=result.data.text+'\n';
+   }finally{canvas.width=canvas.height=1;}
   }
   page.cleanup();
  }
  return {text,ocrUsed,pages:doc.numPages};
+ }finally{try{await doc.destroy()}catch(e){}}
 }
 function parseAnswers(src,kind='key'){
  const map=new Map(),text=String(src||'').replace(/\r/g,'\n');
